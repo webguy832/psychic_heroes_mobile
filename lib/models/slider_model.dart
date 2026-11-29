@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class SliderDto {
   final int id;
   final String title;
@@ -21,19 +23,23 @@ class SliderDto {
         img = banner;
       } else {
         final clean = banner.startsWith('/') ? banner.substring(1) : banner;
+        final encodedFile = Uri.encodeComponent(clean.contains('/') ? clean.substring(clean.lastIndexOf('/') + 1) : clean);
         if (clean.startsWith('Content/')) {
-          img = 'https://psychicheroes.online/$clean';
+          final prefix = clean.substring(0, clean.lastIndexOf('/') + 1);
+          img = kIsWeb ? '/$prefix$encodedFile' : 'https://psychicheroes.online/$prefix$encodedFile';
         } else {
-          img = 'https://psychicheroes.online/Content/Psychic/images/banners/$clean';
+          img = kIsWeb
+              ? '/Content/Psychic/images/banners/$encodedFile'
+              : 'https://psychicheroes.online/Content/Psychic/images/banners/$encodedFile';
         }
       }
     }
     return SliderDto(
       id: json['id'] ?? json['bannerId'] ?? 0,
-      title: json['title'] ?? json['bannerTitle'] ?? 'Special Offer',
-      subtitle: json['subtitle'] ?? json['description'],
+      title: json['title']?.toString() ?? json['bannerTitle']?.toString() ?? '',
+      subtitle: json['subtitle']?.toString() ?? json['description']?.toString(),
       imageUrl: img,
-      targetUrl: json['targetUrl'] ?? json['link'],
+      targetUrl: json['targetUrl']?.toString() ?? json['link']?.toString(),
     );
   }
 }

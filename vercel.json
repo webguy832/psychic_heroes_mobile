@@ -17,6 +17,7 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://psychicheroes.online/api/$1" },
+    { "source": "/Content/(.*)", "destination": "https://psychicheroes.online/Content/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
