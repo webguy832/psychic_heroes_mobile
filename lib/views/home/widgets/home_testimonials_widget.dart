@@ -27,7 +27,7 @@ class HomeTestimonialsWidget extends StatelessWidget {
       children: [
         const Text(
           "Client Feedback & Reviews",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimaryDark),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
         ),
         const SizedBox(height: 12),
         Column(
@@ -36,9 +36,16 @@ class HomeTestimonialsWidget extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 10),
               padding: AppStyles.paddingCard,
               decoration: BoxDecoration(
-                color: AppColors.bgDarkCard,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                border: Border.all(color: AppColors.borderDark),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,22 +53,28 @@ class HomeTestimonialsWidget extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(r['client']!, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                      Text(r['client']!, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
                       Row(
                         children: const [
-                          Icon(Icons.star_rounded, color: AppColors.accentGold, size: 16),
-                          Icon(Icons.star_rounded, color: AppColors.accentGold, size: 16),
-                          Icon(Icons.star_rounded, color: AppColors.accentGold, size: 16),
-                          Icon(Icons.star_rounded, color: AppColors.accentGold, size: 16),
-                          Icon(Icons.star_rounded, color: AppColors.accentGold, size: 16),
+                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
+                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
+                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
+                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
+                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
                         ],
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text("\"${r['text']!}\"", style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13, fontStyle: FontStyle.italic)),
+                  Text(
+                    "\"${r['text']!}\"",
+                    style: const TextStyle(color: Color(0xFF475569), fontSize: 13, fontStyle: FontStyle.italic, height: 1.4),
+                  ),
                   const SizedBox(height: 6),
-                  Text("Reading with ${r['advisor']!}", style: const TextStyle(color: AppColors.primaryLight, fontSize: 11, fontWeight: FontWeight.bold)),
+                  Text(
+                    "Reading with ${r['advisor']!}",
+                    style: const TextStyle(color: AppColors.primary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
             );

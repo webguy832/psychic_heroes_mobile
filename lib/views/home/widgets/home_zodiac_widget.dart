@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_styles.dart';
+import '../../menu_pages/horoscopes_screen.dart';
 
 class HomeZodiacWidget extends StatelessWidget {
   const HomeZodiacWidget({Key? key}) : super(key: key);
@@ -27,49 +28,67 @@ class HomeZodiacWidget extends StatelessWidget {
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            Text(
+          children: [
+            const Text(
               "Daily Horoscopes",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimaryDark),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
             ),
-            Text(
-              "Select Your Sign",
-              style: TextStyle(color: AppColors.accentGold, fontSize: 12, fontWeight: FontWeight.bold),
+            InkWell(
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const HoroscopesScreen()));
+              },
+              child: const Text(
+                "View All Signs >",
+                style: TextStyle(color: AppColors.primary, fontSize: 12.5, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 85,
+          height: 88,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: _zodiacs.length,
             itemBuilder: (ctx, idx) {
               final z = _zodiacs[idx];
-              return Container(
-                width: 75,
-                margin: const EdgeInsets.only(right: 10),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.bgDarkCard,
-                  borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                  border: Border.all(color: AppColors.borderDark),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      z['symbol']!,
-                      style: const TextStyle(fontSize: 24, color: AppColors.accentGold),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      z['name']!,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: AppColors.textPrimaryDark),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+              return InkWell(
+                onTap: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const HoroscopesScreen()));
+                },
+                borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
+                child: Container(
+                  width: 80,
+                  margin: const EdgeInsets.only(right: 10),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        z['symbol']!,
+                        style: const TextStyle(fontSize: 26, color: AppColors.primary),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        z['name']!,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: Color(0xFF0F172A)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

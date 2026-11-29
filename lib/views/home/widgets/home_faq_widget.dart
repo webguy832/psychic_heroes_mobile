@@ -31,7 +31,7 @@ class HomeFaqWidget extends StatelessWidget {
       children: [
         const Text(
           "Frequently Asked Questions",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimaryDark),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
         ),
         const SizedBox(height: 12),
         Column(
@@ -39,18 +39,18 @@ class HomeFaqWidget extends StatelessWidget {
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                color: AppColors.bgDarkCard,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                border: Border.all(color: AppColors.borderDark),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
               ),
               child: ExpansionTile(
-                iconColor: AppColors.accentGold,
-                collapsedIconColor: AppColors.textSecondaryDark,
-                title: Text(f['question']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimaryDark)),
+                iconColor: AppColors.primary,
+                collapsedIconColor: const Color(0xFF64748B),
+                title: Text(f['question']!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A))),
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(left: 16, right: 16, bottom: 14),
-                    child: Text(f['answer']!, style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13, height: 1.4)),
+                    child: Text(f['answer']!, style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.45)),
                   ),
                 ],
               ),
