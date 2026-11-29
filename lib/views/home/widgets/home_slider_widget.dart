@@ -4,6 +4,20 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_styles.dart';
 import '../../../models/slider_model.dart';
 
+class _HeroSlideItem {
+  final String line1;
+  final String line2;
+  final String subtitle;
+  final String assetImage;
+
+  const _HeroSlideItem({
+    required this.line1,
+    required this.line2,
+    required this.subtitle,
+    required this.assetImage,
+  });
+}
+
 class HomeSliderWidget extends StatefulWidget {
   final List<SliderDto> sliders;
 
@@ -18,6 +32,27 @@ class _HomeSliderWidgetState extends State<HomeSliderWidget> {
   int _currentIndex = 0;
   Timer? _autoSlideTimer;
 
+  static const List<_HeroSlideItem> _heroSlides = [
+    _HeroSlideItem(
+      line1: 'Talk to',
+      line2: 'Real Psychic Advisors',
+      subtitle: 'You can Trust • 300+ Verified Advisors',
+      assetImage: 'assets/images/hero/hero-slide-1.png',
+    ),
+    _HeroSlideItem(
+      line1: 'Love. Career. Life.',
+      line2: "What's Next?",
+      subtitle: 'Connect with a trusted psychic for personalised guidance.',
+      assetImage: 'assets/images/hero/hero-slide-2.jpg',
+    ),
+    _HeroSlideItem(
+      line1: 'Your Clarity',
+      line2: 'Starts Here',
+      subtitle: 'Real insight when you need it most.',
+      assetImage: 'assets/images/hero/hero-slide-3.jpg',
+    ),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -26,12 +61,12 @@ class _HomeSliderWidgetState extends State<HomeSliderWidget> {
 
   void _startAutoSlide() {
     _autoSlideTimer?.cancel();
-    _autoSlideTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (!mounted || widget.sliders.length <= 1 || !_pageController.hasClients) return;
-      final nextIndex = (_currentIndex + 1) % widget.sliders.length;
+    _autoSlideTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !_pageController.hasClients) return;
+      final nextIndex = (_currentIndex + 1) % _heroSlides.length;
       _pageController.animateToPage(
         nextIndex,
-        duration: const Duration(milliseconds: 400),
+        duration: const Duration(milliseconds: 450),
         curve: Curves.easeInOut,
       );
     });
@@ -46,35 +81,30 @@ class _HomeSliderWidgetState extends State<HomeSliderWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.sliders.isEmpty) return const SizedBox.shrink();
-
     return Column(
       children: [
         SizedBox(
-          height: 175,
+          height: 180,
           child: PageView.builder(
             controller: _pageController,
-            itemCount: widget.sliders.length,
+            itemCount: _heroSlides.length,
             onPageChanged: (idx) {
               setState(() {
                 _currentIndex = idx;
               });
             },
             itemBuilder: (ctx, idx) {
-              final slider = widget.sliders[idx];
-              final hasText = slider.title.trim().isNotEmpty || (slider.subtitle != null && slider.subtitle!.trim().isNotEmpty);
+              final slide = _heroSlides[idx];
 
               return Container(
                 margin: const EdgeInsets.symmetric(horizontal: 2),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppStyles.borderRadiusLarge),
-                  color: Colors.white,
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      color: AppColors.primary.withOpacity(0.15),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
@@ -83,73 +113,83 @@ class _HomeSliderWidgetState extends State<HomeSliderWidget> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (slider.imageUrl.isNotEmpty)
-                        Image.network(
-                          slider.imageUrl,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Container(
-                              color: const Color(0xFFF1F5F9),
-                              child: const Center(
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-                              ),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
-                            child: const Center(
-                              child: Icon(Icons.auto_awesome_rounded, color: AppColors.accentGold, size: 42),
-                            ),
-                          ),
-                        )
-                      else
-                        Container(
+                      Image.asset(
+                        slide.assetImage,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
                           decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
                         ),
-                      if (hasText) ...[
-                        Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [
-                                Colors.black.withOpacity(0.55),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              if (slider.title.trim().isNotEmpty)
-                                Text(
-                                  slider.title,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              if (slider.subtitle != null && slider.subtitle!.trim().isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  slider.subtitle!,
-                                  style: const TextStyle(fontSize: 12.5, color: Colors.white70),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                      ),
+                      // Purple sheer veil matching web app hero-sheer-veil
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              const Color(0xFF2B0844).withOpacity(0.86),
+                              const Color(0xFF2B0844).withOpacity(0.45),
+                              const Color(0xFF2B0844).withOpacity(0.15),
                             ],
                           ),
                         ),
-                      ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.accentGold,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Text(
+                                "15 MINUTES FREE • NEW USERS",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              slide.line1,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFFE9D5FF),
+                                height: 1.15,
+                              ),
+                            ),
+                            Text(
+                              slide.line2,
+                              style: const TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                height: 1.2,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              slide.subtitle,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.white70,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -157,24 +197,22 @@ class _HomeSliderWidgetState extends State<HomeSliderWidget> {
             },
           ),
         ),
-        if (widget.sliders.length > 1) ...[
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(widget.sliders.length, (idx) {
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: _currentIndex == idx ? 18 : 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: _currentIndex == idx ? AppColors.primary : const Color(0xFFCBD5E1),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              );
-            }),
-          ),
-        ],
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(_heroSlides.length, (idx) {
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: _currentIndex == idx ? 18 : 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: _currentIndex == idx ? AppColors.primary : const Color(0xFFCBD5E1),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            );
+          }),
+        ),
       ],
     );
   }
