@@ -15,6 +15,7 @@ class PremiumService {
 
       final response = await ApiClient.get(
         ApiEndpoints.premiumCategory,
+        requiresAuth: false,
         queryParams: queryParams.isNotEmpty ? queryParams : null,
       );
 
@@ -57,22 +58,27 @@ class PremiumService {
 
       final response = await ApiClient.get(
         ApiEndpoints.premiumLuxeCategories,
+        requiresAuth: false,
         queryParams: queryParams.isNotEmpty ? queryParams : null,
       );
 
+      List<PremiumServiceModel> items = [];
       if (response is List) {
-        return response
+        items = response
             .map((item) => PremiumServiceModel.fromJson(item as Map<String, dynamic>))
             .toList();
       } else if (response is Map<String, dynamic>) {
         final list = response['value'] ?? response['data'] ?? response['items'];
         if (list is List) {
-          return list
+          items = list
               .map((item) => PremiumServiceModel.fromJson(item as Map<String, dynamic>))
               .toList();
         }
       }
-      return [];
+      if (activeOnly) {
+        items = items.where((s) => s.isActive).toList();
+      }
+      return items;
     } catch (e) {
       debugPrint("Error fetching luxe services: $e");
       return [];
@@ -84,6 +90,7 @@ class PremiumService {
     try {
       final response = await ApiClient.get(
         ApiEndpoints.premiumDetails,
+        requiresAuth: false,
         queryParams: {'serviceId': serviceId.toString()},
       );
       if (response is Map<String, dynamic>) {

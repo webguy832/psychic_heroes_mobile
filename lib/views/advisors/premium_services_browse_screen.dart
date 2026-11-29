@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../models/premium_service_model.dart';
+import '../../providers/auth_provider.dart';
 import '../../services/premium_service.dart';
 import '../menu_pages/customer_premium_requests_screen.dart';
 import 'customer_premium_order_screen.dart';
@@ -24,6 +26,7 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
   bool _isLoading = true;
   List<PremiumCategoryModel> _categories = [];
   List<PremiumServiceModel> _services = [];
+  String? _errorMessage;
 
   int _selectedCategoryId = 0; // 0 = All
 
@@ -34,34 +37,46 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
   }
 
   Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
-      // 1. Load active categories
-      final cats = await _premiumService.getPremiumCategories();
-      _categories = cats;
-
-      // 2. Load luxe services
-      final servs = await _premiumService.getLuxeServices(
-        categoryId: _selectedCategoryId > 0 ? _selectedCategoryId : null,
-        activeOnly: true,
-      );
-      _services = servs;
+      final results = await Future.wait([
+        _premiumService.getPremiumCategories(),
+        _premiumService.getLuxeServices(
+          categoryId: _selectedCategoryId > 0 ? _selectedCategoryId : null,
+          activeOnly: true,
+        ),
+      ]);
+      if (mounted) {
+        setState(() {
+          _categories = (results[0] as List<PremiumCategoryModel>).where((c) => c.isActive).toList();
+          _services = results[1] as List<PremiumServiceModel>;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      debugPrint("Error loading luxe services: $e");
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _errorMessage = "Failed to load premium services";
+          _isLoading = false;
+        });
+      }
     }
   }
 
   Future<void> _filterByCategory(int catId) async {
+    final nextId = (_selectedCategoryId == catId) ? 0 : catId;
     setState(() {
-      _selectedCategoryId = catId;
+      _selectedCategoryId = nextId;
       _isLoading = true;
+      _errorMessage = null;
     });
 
     try {
       final servs = await _premiumService.getLuxeServices(
-        categoryId: catId > 0 ? catId : null,
+        categoryId: nextId > 0 ? nextId : null,
         activeOnly: true,
       );
       if (mounted) {
@@ -71,12 +86,28 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _errorMessage = "Failed to filter services";
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  String? _getSelectedCategoryTitle() {
+    if (_selectedCategoryId <= 0) return null;
+    for (final c in _categories) {
+      if (c.id == _selectedCategoryId) return c.title;
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoggedIn = Provider.of<AuthProvider>(context).isLoggedIn;
+    final selectedTitle = _getSelectedCategoryTitle();
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
@@ -100,23 +131,24 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
           ],
         ),
         actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.accentGold,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+          if (isLoggedIn)
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.accentGold,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              icon: const Icon(Icons.receipt_long_rounded, size: 16),
+              label: const Text(
+                "My Orders",
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CustomerPremiumRequestsScreen()),
+                );
+              },
             ),
-            icon: const Icon(Icons.receipt_long_rounded, size: 16),
-            label: const Text(
-              "My Orders",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            ),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const CustomerPremiumRequestsScreen()),
-              );
-            },
-          ),
         ],
       ),
       body: RefreshIndicator(
@@ -124,45 +156,99 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
         color: AppColors.primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Hero Banner
-              _buildHeroBanner(),
+              // Web App Header: "Discover the Services you Seek"
+              RichText(
+                textAlign: TextAlign.center,
+                text: const TextSpan(
+                  style: TextStyle(fontSize: 24, color: Color(0xFF0F172A), height: 1.25),
+                  children: [
+                    TextSpan(text: "Discover the ", style: TextStyle(fontWeight: FontWeight.w500)),
+                    TextSpan(text: "Services", style: TextStyle(fontWeight: FontWeight.bold)),
+                    TextSpan(text: " you ", style: TextStyle(fontWeight: FontWeight.w500)),
+                    TextSpan(text: "Seek", style: TextStyle(fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Explore powerful psychic services crafted to help you understand your path, unlock answers, and navigate challenges with intuitive clarity and spiritual insight.",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFF64748B), fontSize: 13, height: 1.5),
+              ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-              // Categories Chips
+              // Dynamic Categories List (matching GetPremiumCategory)
               if (_categories.isNotEmpty) _buildCategoriesSection(),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
 
-              // Services List
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Section Title: "Explore More Premium Services"
+              RichText(
+                textAlign: TextAlign.center,
+                text: const TextSpan(
+                  style: TextStyle(fontSize: 22, color: Color(0xFF0F172A)),
                   children: [
-                    Text(
-                      _selectedCategoryId == 0
-                          ? "All Premium Offerings (${_services.length})"
-                          : "Filtered Offerings (${_services.length})",
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (_selectedCategoryId != 0)
-                      TextButton(
-                        onPressed: () => _filterByCategory(0),
-                        child: const Text("Show All", style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold)),
-                      ),
+                    TextSpan(text: "Explore More ", style: TextStyle(fontWeight: FontWeight.w600)),
+                    TextSpan(text: "Premium", style: TextStyle(fontWeight: FontWeight.w800)),
+                    TextSpan(text: " Services", style: TextStyle(fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 10),
+              // Active Filter Indicator (matching web app)
+              if (selectedTitle != null) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    const Text("Filtered by:", style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5, fontWeight: FontWeight.w500)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF2E9),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF2B751C).withOpacity(0.35)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            selectedTitle,
+                            style: const TextStyle(color: Color(0xFF2E5626), fontWeight: FontWeight.bold, fontSize: 12),
+                          ),
+                          const SizedBox(width: 6),
+                          GestureDetector(
+                            onTap: () => _filterByCategory(0),
+                            child: const Icon(Icons.close_rounded, color: Color(0xFF2E5626), size: 15),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _filterByCategory(0),
+                      child: const Text(
+                        "Show All",
+                        style: TextStyle(color: Color(0xFF64748B), decoration: TextDecoration.underline, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+
+              const SizedBox(height: 16),
+
+              if (_errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(_errorMessage!, style: const TextStyle(color: AppColors.errorRed, fontWeight: FontWeight.w600)),
+                ),
 
               if (_isLoading)
                 const Padding(
@@ -172,261 +258,270 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
               else if (_services.isEmpty)
                 _buildEmptyState()
               else
-                _buildServicesGrid(),
+                _buildServicesList(),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeroBanner() {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF3B0D5D), Color(0xFF1F0433)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.accentGold.withOpacity(0.4)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.accentGold,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  children: const [
-                    Icon(Icons.workspace_premium, color: Colors.black, size: 14),
-                    SizedBox(width: 4),
-                    Text(
-                      "EXCLUSIVE RITUALS",
-                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              const Icon(Icons.auto_awesome, color: AppColors.accentGold, size: 20),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            "Custom Platinum Spiritual Work",
-            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            "Browse specialized high-vibration spiritual services, custom spells, astrological deep-dives, and energy cleanings handcrafted by verified psychic masters.",
-            style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 12, height: 1.4),
-          ),
-        ],
       ),
     );
   }
 
   Widget _buildCategoriesSection() {
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        itemCount: _categories.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            final isSel = _selectedCategoryId == 0;
-            return ChoiceChip(
-              label: const Text("All Services"),
-              selected: isSel,
-              selectedColor: AppColors.primary,
-              backgroundColor: Colors.white,
-              side: BorderSide(color: isSel ? AppColors.primary : const Color(0xFFE2E8F0)),
-              labelStyle: TextStyle(
-                color: isSel ? Colors.white : const Color(0xFF334155),
-                fontSize: 12,
-                fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 10,
+      runSpacing: 10,
+      children: _categories.map((cat) {
+        final isSel = _selectedCategoryId == cat.id;
+        final catImgUrl = (cat.photoUrl != null && cat.photoUrl!.isNotEmpty)
+            ? '${ApiEndpoints.baseUrl}images/servicess/luxe/${cat.photoUrl}'
+            : '';
+
+        return InkWell(
+          onTap: () => _filterByCategory(cat.id),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSel ? const Color(0xFFEAF2E9) : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSel ? const Color(0xFF2E5626) : const Color(0xFFE2E8F0),
+                width: isSel ? 1.5 : 1,
               ),
-              onSelected: (_) => _filterByCategory(0),
-            );
-          }
-
-          final cat = _categories[index - 1];
-          final isSel = _selectedCategoryId == cat.id;
-
-          return ChoiceChip(
-            label: Text(cat.title),
-            selected: isSel,
-            selectedColor: AppColors.primary,
-            backgroundColor: Colors.white,
-            side: BorderSide(color: isSel ? AppColors.primary : const Color(0xFFE2E8F0)),
-            labelStyle: TextStyle(
-              color: isSel ? Colors.white : const Color(0xFF334155),
-              fontSize: 12,
-              fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
-            onSelected: (_) => _filterByCategory(cat.id),
-          );
-        },
-      ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (catImgUrl.isNotEmpty)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.network(
+                      catImgUrl,
+                      width: 26,
+                      height: 26,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, size: 20, color: AppColors.primary),
+                    ),
+                  )
+                else
+                  const Icon(Icons.auto_awesome, size: 20, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Text(
+                  cat.title,
+                  style: TextStyle(
+                    color: isSel ? const Color(0xFF2E5626) : const Color(0xFF334155),
+                    fontSize: 12.5,
+                    fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 
-  Widget _buildServicesGrid() {
+  Widget _buildServicesList() {
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: _services.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 14),
+      separatorBuilder: (_, __) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
         final s = _services[index];
+        final serviceImgUrl = (s.photo1 != null && s.photo1!.isNotEmpty)
+            ? ApiEndpoints.resolveImageUrl(s.photo1!)
+            : ((s.photo2 != null && s.photo2!.isNotEmpty) ? ApiEndpoints.resolveImageUrl(s.photo2!) : '');
         final advPhotoUrl = ApiEndpoints.resolveImageUrl(s.advisorPhoto);
+        final advName = (s.advisorDisplayName != null && s.advisorDisplayName!.isNotEmpty)
+            ? s.advisorDisplayName!
+            : 'Advisor';
 
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Header with Advisor Info & Price
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CircleAvatar(
-                          radius: 22,
-                          backgroundColor: const Color(0xFFF3E8FF),
-                          backgroundImage: advPhotoUrl.isNotEmpty ? NetworkImage(advPhotoUrl) : null,
-                          child: advPhotoUrl.isEmpty
-                              ? Text(
-                                  (s.advisorDisplayName != null && s.advisorDisplayName!.isNotEmpty)
-                                      ? s.advisorDisplayName![0].toUpperCase()
-                                      : 'A',
-                                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                s.advisorDisplayName ?? "Psychic Master",
-                                style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14.5, fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 2),
-                              Row(
-                                children: const [
-                                  Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 14),
-                                  SizedBox(width: 3),
-                                  Text("5.0 Verified Advisor", style: TextStyle(color: Color(0xFF64748B), fontSize: 11.5)),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              "\$${s.price.toStringAsFixed(2)}",
-                              style: const TextStyle(
-                                color: Color(0xFF16A34A),
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              "${s.duration} ${s.duration == 1 ? 'day' : 'days'} delivery",
-                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      s.title,
-                      style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16.5, fontWeight: FontWeight.bold),
-                    ),
-                    if (s.serviceDescription != null && s.serviceDescription!.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        s.serviceDescription!,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF64748B), fontSize: 13, height: 1.45),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF369A23),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        icon: const Icon(Icons.diamond_rounded, size: 16, color: Colors.white),
-                        label: Text(
-                          "Order Service - \$${s.price.toStringAsFixed(2)}",
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => CustomerPremiumOrderScreen(
-                                serviceId: s.id,
-                                initialService: s,
-                                advisorName: s.advisorDisplayName,
-                                advisorPhoto: s.advisorPhoto,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+        return InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => CustomerPremiumOrderScreen(
+                  serviceId: s.id,
+                  initialService: s,
+                  advisorName: s.advisorDisplayName,
+                  advisorPhoto: s.advisorPhoto,
                 ),
               ),
-            ],
+            );
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFB99563).withOpacity(0.45)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Service Image Banner (if present)
+                if (serviceImgUrl.isNotEmpty)
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                    child: Image.network(
+                      serviceImgUrl,
+                      width: double.infinity,
+                      height: 170,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    ),
+                  ),
+
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Title, Online pill, Price, Rating
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                Text(
+                                  s.title,
+                                  style: const TextStyle(
+                                    color: Color(0xFF0F172A),
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                if (s.isOnline)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEAF2E9),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: const [
+                                        Icon(Icons.circle, color: Color(0xFF2B751C), size: 8),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          "Online",
+                                          style: TextStyle(color: Color(0xFF2E5626), fontSize: 11, fontWeight: FontWeight.w600),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                "\$${s.price.toStringAsFixed(2)}",
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (s.rating > 0)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 14),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                      "${s.rating.toStringAsFixed(1)}/5",
+                                      style: const TextStyle(color: Color(0xFFD97706), fontSize: 11.5, fontWeight: FontWeight.w600),
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      if (s.serviceDescription != null && s.serviceDescription!.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          s.serviceDescription!,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Color(0xFF64748B), fontSize: 13, height: 1.45),
+                        ),
+                      ],
+
+                      const SizedBox(height: 14),
+                      const Divider(color: Color(0xFFF1F5F9), height: 1),
+                      const SizedBox(height: 12),
+
+                      // Footer: Advisor Avatar, Name, Delivery Days
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 18,
+                            backgroundColor: const Color(0xFFF3E8FF),
+                            backgroundImage: advPhotoUrl.isNotEmpty ? NetworkImage(advPhotoUrl) : null,
+                            child: advPhotoUrl.isEmpty
+                                ? Text(
+                                    advName[0].toUpperCase(),
+                                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "ADVISOR",
+                                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 9.5, fontWeight: FontWeight.bold, letterSpacing: 0.6),
+                                ),
+                                Text(
+                                  advName,
+                                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13.5, fontWeight: FontWeight.w600),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            "${s.duration} ${s.duration == 1 ? 'day' : 'days'} delivery",
+                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -435,38 +530,23 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
 
   Widget _buildEmptyState() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36.0, horizontal: 20.0),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Center(
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF3E8FF),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.diamond_outlined, color: AppColors.primary, size: 36),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              "No premium services available in this category yet.",
-              style: TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              "Select 'All Services' or check back soon as verified advisors publish new rituals.",
-              style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5, height: 1.4),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+      child: Column(
+        children: const [
+          Icon(Icons.diamond_outlined, color: Color(0xFF94A3B8), size: 38),
+          SizedBox(height: 10),
+          Text(
+            "No service found.",
+            style: TextStyle(color: Color(0xFF64748B), fontSize: 14, fontWeight: FontWeight.w500),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

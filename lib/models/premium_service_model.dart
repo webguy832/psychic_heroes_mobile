@@ -53,6 +53,8 @@ class PremiumServiceModel {
   final bool isActive;
   final String? advisorDisplayName;
   final String? advisorPhoto;
+  final double rating;
+  final bool isOnline;
 
   PremiumServiceModel({
     required this.id,
@@ -71,6 +73,8 @@ class PremiumServiceModel {
     this.isActive = true,
     this.advisorDisplayName,
     this.advisorPhoto,
+    this.rating = 0.0,
+    this.isOnline = false,
   });
 
   factory PremiumServiceModel.fromJson(Map<String, dynamic> json) {
@@ -82,6 +86,11 @@ class PremiumServiceModel {
     int parsedDuration = 1;
     if (json['duration'] != null) {
       parsedDuration = int.tryParse(json['duration'].toString()) ?? 1;
+    }
+
+    double parsedRating = 0.0;
+    if (json['rating'] != null) {
+      parsedRating = double.tryParse(json['rating'].toString()) ?? 0.0;
     }
 
     return PremiumServiceModel(
@@ -101,6 +110,8 @@ class PremiumServiceModel {
       isActive: json['isActive'] == null ? true : (json['isActive'] == true || json['isActive'] == 1),
       advisorDisplayName: json['advisorDisplayName']?.toString() ?? json['advisorName']?.toString(),
       advisorPhoto: json['advisorPhoto']?.toString(),
+      rating: parsedRating,
+      isOnline: json['isOnline'] == true || json['isOnline'] == 1,
     );
   }
 }
