@@ -271,56 +271,54 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
   Widget _buildCategoriesSection() {
     return Wrap(
       alignment: WrapAlignment.center,
-      spacing: 10,
-      runSpacing: 10,
+      spacing: 14,
+      runSpacing: 14,
       children: _categories.map((cat) {
         final isSel = _selectedCategoryId == cat.id;
-        final catImgUrl = (cat.photoUrl != null && cat.photoUrl!.isNotEmpty)
-            ? '${ApiEndpoints.baseUrl}images/servicess/luxe/${cat.photoUrl}'
+        final catAssetPath = (cat.photoUrl != null && cat.photoUrl!.isNotEmpty)
+            ? 'assets/images/servicess/luxe/${cat.photoUrl}'
             : '';
 
         return InkWell(
           onTap: () => _filterByCategory(cat.id),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(28),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.only(left: 4, right: 12, top: 4, bottom: 4),
             decoration: BoxDecoration(
-              color: isSel ? const Color(0xFFEAF2E9) : Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isSel ? const Color(0xFF2E5626) : const Color(0xFFE2E8F0),
-                width: isSel ? 1.5 : 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+              color: isSel ? const Color(0xFFEAF2E9) : Colors.transparent,
+              borderRadius: BorderRadius.circular(28),
+              border: isSel
+                  ? Border.all(color: const Color(0xFF2E5626).withOpacity(0.4), width: 1.5)
+                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (catImgUrl.isNotEmpty)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: Image.network(
-                      catImgUrl,
-                      width: 26,
-                      height: 26,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, size: 20, color: AppColors.primary),
+                Container(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: isSel ? Colors.white : const Color(0xFFF1F5F9),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isSel ? const Color(0xFF2E5626).withOpacity(0.35) : const Color(0xFFE2E8F0),
                     ),
-                  )
-                else
-                  const Icon(Icons.auto_awesome, size: 20, color: AppColors.primary),
-                const SizedBox(width: 8),
+                  ),
+                  child: catAssetPath.isNotEmpty
+                      ? Image.asset(
+                          catAssetPath,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome, size: 20, color: AppColors.primary),
+                        )
+                      : const Icon(Icons.auto_awesome, size: 20, color: AppColors.primary),
+                ),
+                const SizedBox(width: 10),
                 Text(
                   cat.title,
                   style: TextStyle(
-                    color: isSel ? const Color(0xFF2E5626) : const Color(0xFF334155),
-                    fontSize: 12.5,
+                    color: isSel ? const Color(0xFF2E5626) : const Color(0xFF1E293B),
+                    fontSize: 13.5,
                     fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
                   ),
                 ),

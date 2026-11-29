@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class ApiEndpoints {
   // Base Backend API URL strictly pointing to https://psychicheroes.online/ (matching web_angular_2025)
   static const String baseUrl = "https://psychicheroes.online/";
@@ -143,6 +145,10 @@ class ApiEndpoints {
     }
 
     final fileName = clean.contains('/') ? clean.substring(clean.lastIndexOf('/') + 1) : clean;
-    return '${baseUrl}api/Web/download/$fileName';
+    final encoded = Uri.encodeComponent(fileName);
+    if (kIsWeb) {
+      return '/api/Web/download/$encoded';
+    }
+    return '${baseUrl}api/Web/download/$encoded';
   }
 }

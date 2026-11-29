@@ -36,6 +36,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/servicess/
+    - assets/images/servicess/luxe/
     - assets/images/zodiac/
     - assets/sounds/
 
