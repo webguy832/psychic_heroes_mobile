@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_styles.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/home_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/user_provider.dart';
 import '../advisors/live_session_screen.dart';
 import '../shared/app_footer_widget.dart';
+import '../user/login_screen.dart';
 
 class AdvisorMessagesScreen extends StatefulWidget {
   const AdvisorMessagesScreen({Key? key}) : super(key: key);
@@ -23,6 +25,8 @@ class _AdvisorMessagesScreenState extends State<AdvisorMessagesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = Provider.of<AuthProvider>(context, listen: false);
+      if (!auth.isLoggedIn) return;
       final homeProv = Provider.of<HomeProvider>(context, listen: false);
       if (homeProv.advisors.isEmpty) {
         homeProv.fetchAdvisors();
@@ -33,6 +37,54 @@ class _AdvisorMessagesScreenState extends State<AdvisorMessagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = Provider.of<AuthProvider>(context);
+    if (!auth.isLoggedIn) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          title: const Text("Advisor Chat Messages", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 52),
+                const SizedBox(height: 12),
+                const Text(
+                  "Sign In to View Messages",
+                  style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  "Log in to see your advisor chat inbox and past session conversations.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                ),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF369A23),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+                  },
+                  child: const Text("Sign In / Sign Up", style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final homeProv = Provider.of<HomeProvider>(context);
     final userProv = Provider.of<UserProvider>(context);
     final sessionProv = Provider.of<SessionProvider>(context, listen: false);

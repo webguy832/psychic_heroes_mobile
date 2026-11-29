@@ -134,63 +134,6 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
             ),
           ),
 
-          // Development / Demo Mode Toggle in Drawer
-          Container(
-            margin: const EdgeInsets.fromLTRB(14, 10, 14, 4),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: nav.isDevMode ? const Color(0xFF381052) : AppColors.bgDarkCardElevated,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: nav.isDevMode ? AppColors.accentGold.withOpacity(0.8) : AppColors.borderDark,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      nav.isDevMode ? Icons.developer_mode_rounded : Icons.lock_outline_rounded,
-                      color: nav.isDevMode ? AppColors.accentGold : AppColors.textSecondaryDark,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          nav.isDevMode ? "Dev Mode: All Menus" : "Demo Mode",
-                          style: TextStyle(
-                            color: nav.isDevMode ? Colors.white : AppColors.textPrimaryDark,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          nav.isDevMode
-                              ? "All menus & tabs visible"
-                              : (auth.isLoggedIn ? "Member menus unlocked" : "Sign in to unlock member menus"),
-                          style: const TextStyle(
-                            color: AppColors.textSecondaryDark,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Switch(
-                  value: nav.isDevMode,
-                  activeColor: AppColors.accentGold,
-                  onChanged: (val) {
-                    nav.setDevMode(val);
-                  },
-                ),
-              ],
-            ),
-          ),
-
           // Scrollable Menu Options
           Expanded(
             child: ListView(
@@ -321,9 +264,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
     HomeProvider homeProv,
     bool isLoggedIn,
   ) {
-    final showMemberMenus = isLoggedIn || nav.isDevMode;
-
-    if (!showMemberMenus) {
+    if (!isLoggedIn) {
       return [
         _buildDrawerTile(
           icon: Icons.home_rounded,
@@ -379,12 +320,8 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.forum_rounded,
         title: "Advisor Chat Inbox",
         onTap: () {
+          nav.setTab(2);
           Navigator.pop(context);
-          if (nav.isDevMode) {
-            nav.setTab(2);
-          } else {
-            Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorMessagesScreen()));
-          }
         },
       ),
       _buildDrawerTile(
@@ -435,12 +372,8 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.auto_stories_rounded,
         title: "Reading History",
         onTap: () {
+          nav.setTab(3);
           Navigator.pop(context);
-          if (nav.isDevMode) {
-            nav.setTab(3);
-          } else {
-            Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingHistoryScreen()));
-          }
         },
       ),
       _buildDrawerTile(
@@ -471,7 +404,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.person_rounded,
         title: "Profile",
         onTap: () {
-          nav.setTab(nav.isDevMode ? 4 : 2);
+          nav.setTab(4);
           Navigator.pop(context);
         },
       ),
@@ -495,9 +428,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
   }
 
   List<Widget> _buildAdvisorMenuItems(BuildContext context, NavigationProvider nav, bool isLoggedIn) {
-    final showMemberMenus = isLoggedIn || nav.isDevMode;
-
-    if (!showMemberMenus) {
+    if (!isLoggedIn) {
       return [
         _buildDrawerTile(
           icon: Icons.home_rounded,
@@ -549,12 +480,8 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.forum_rounded,
         title: "Client Messages",
         onTap: () {
+          nav.setTab(2);
           Navigator.pop(context);
-          if (nav.isDevMode) {
-            nav.setTab(2);
-          } else {
-            Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorMessagesScreen()));
-          }
         },
       ),
       _buildDrawerTile(
@@ -569,19 +496,15 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.auto_stories_rounded,
         title: "Reading History",
         onTap: () {
+          nav.setTab(3);
           Navigator.pop(context);
-          if (nav.isDevMode) {
-            nav.setTab(3);
-          } else {
-            Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingHistoryScreen()));
-          }
         },
       ),
       _buildDrawerTile(
         icon: Icons.person_rounded,
         title: "Profile",
         onTap: () {
-          nav.setTab(nav.isDevMode ? 4 : 2);
+          nav.setTab(4);
           Navigator.pop(context);
         },
       ),
