@@ -123,6 +123,13 @@ class ApiEndpoints {
   static const String myPremiumServices = "api/PlatinumService/GetMyServices";
   static const String discountPercentage = "api/PlatinumService/GetDiscountPercentage";
 
+  // Helpdesk, KB & Contact Us Endpoints (Matching web_angular_2025 HelpdeskApi)
+  static const String helpKb = "api/help/kb";
+  static const String helpTickets = "api/help/tickets";
+  static const String helpDisputes = "api/help/disputes";
+  static const String helpSupportThread = "api/help/support/thread";
+  static const String contactUsAddRequest = "api/ContactUs/add-request";
+
   /// Resolves image URLs for advisor photos, static banners, and uploads matching Angular web app
   static String resolveImageUrl(String? path) {
     if (path == null || path.trim().isEmpty) return '';
