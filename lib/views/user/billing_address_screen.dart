@@ -76,8 +76,12 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
     final userProv = Provider.of<UserProvider>(context);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text("Billing Addresses"),
+        backgroundColor: AppColors.primary,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text("Billing Addresses", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
@@ -86,7 +90,7 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
       ),
       body: userProv.billingAddresses.isEmpty
           ? const Center(
-              child: Text("No billing addresses saved.", style: TextStyle(color: AppColors.textSecondaryDark)),
+              child: Text("No billing addresses saved.", style: TextStyle(color: Color(0xFF64748B))),
             )
           : ListView.builder(
               padding: AppStyles.paddingPage,
@@ -97,22 +101,29 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: AppStyles.paddingCard,
                   decoration: BoxDecoration(
-                    color: AppColors.bgDarkCard,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                    border: Border.all(color: AppColors.borderDark),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.location_on_outlined, color: AppColors.accentGold),
+                      const Icon(Icons.location_on_outlined, color: AppColors.primary),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(addr.addressLine1, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                            Text(addr.addressLine1, style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 15)),
                             const SizedBox(height: 2),
-                            Text("${addr.city}, ${addr.state} ${addr.postalCode}", style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13)),
-                            Text(addr.country, style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13)),
+                            Text("${addr.city}, ${addr.state} ${addr.postalCode}", style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+                            Text(addr.country, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                           ],
                         ),
                       ),

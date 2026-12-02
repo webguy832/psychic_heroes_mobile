@@ -78,9 +78,10 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDarkCard,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
@@ -97,8 +98,8 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: const BoxDecoration(
-              color: AppColors.bgDarkCard,
-              border: Border(bottom: BorderSide(color: AppColors.borderDark)),
+              color: Colors.white,
+              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
             ),
             child: Row(
               children: [
@@ -124,30 +125,30 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
           // Content List with RefreshIndicator
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentGold)))
+                ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary)))
                 : _readings.isEmpty
                     ? RefreshIndicator(
                         onRefresh: _loadReadings,
-                        color: AppColors.accentGold,
-                        backgroundColor: AppColors.bgDarkCard,
+                        color: AppColors.primary,
+                        backgroundColor: Colors.white,
                         child: ListView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: [
-                            SizedBox(height: MediaQuery.of(context).size.height * 0.25),
+                            SizedBox(height: MediaQuery.of(context).size.height * 0.22),
                             Center(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.mail_outline_rounded, size: 54, color: AppColors.textSecondaryDark.withOpacity(0.5)),
+                                  const Icon(Icons.mail_outline_rounded, size: 54, color: Color(0xFF94A3B8)),
                                   const SizedBox(height: 14),
                                   Text(
                                     _selectedTab == 0 ? "No Pending Text Readings" : "No Text Readings Found",
-                                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 6),
                                   const Text(
                                     "When customers submit text readings, they will appear here.",
-                                    style: TextStyle(color: AppColors.textPrimaryDark, fontSize: 12),
+                                    style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5),
                                     textAlign: TextAlign.center,
                                   ),
                                 ],
@@ -158,8 +159,8 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
                       )
                     : RefreshIndicator(
                         onRefresh: _loadReadings,
-                        color: AppColors.accentGold,
-                        backgroundColor: AppColors.bgDarkCard,
+                        color: AppColors.primary,
+                        backgroundColor: Colors.white,
                         child: ListView.builder(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                           itemCount: _readings.length,
@@ -176,8 +177,8 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
-                color: AppColors.bgDarkCard,
-                border: Border(top: BorderSide(color: AppColors.borderDark)),
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -187,7 +188,7 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
                     child: Text(
                       "PREV",
                       style: TextStyle(
-                        color: _pageNumber > 1 ? Colors.white : AppColors.textSecondaryDark,
+                        color: _pageNumber > 1 ? AppColors.primary : const Color(0xFF94A3B8),
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
@@ -213,7 +214,7 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
                     child: Text(
                       "NEXT",
                       style: TextStyle(
-                        color: _pageNumber < _totalPages ? Colors.white : AppColors.textSecondaryDark,
+                        color: _pageNumber < _totalPages ? AppColors.primary : const Color(0xFF94A3B8),
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
@@ -235,22 +236,22 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.accentGold.withOpacity(0.15) : AppColors.bgDarkCardElevated,
+          color: isSelected ? AppColors.primary : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? AppColors.accentGold : AppColors.borderDark,
+            color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: isSelected ? AppColors.accentGold : AppColors.textSecondaryDark),
+            Icon(icon, size: 16, color: isSelected ? Colors.white : const Color(0xFF64748B)),
             const SizedBox(width: 8),
             Text(
               title,
               style: TextStyle(
-                color: isSelected ? AppColors.accentGold : AppColors.textPrimaryDark,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? Colors.white : const Color(0xFF334155),
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 fontSize: 12.5,
               ),
             ),
@@ -268,13 +269,13 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.bgDarkCard,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderDark),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 6,
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
@@ -289,17 +290,17 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
               Row(
                 children: [
                   CircleAvatar(
-                    radius: 16,
-                    backgroundColor: AppColors.bgDarkCardElevated,
+                    radius: 17,
+                    backgroundColor: const Color(0xFFF3E8FF),
                     child: Text(
                       reading.customerName.isNotEmpty ? reading.customerName[0].toUpperCase() : 'C',
-                      style: const TextStyle(color: AppColors.accentGold, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Text(
                     reading.customerName.isNotEmpty ? reading.customerName : "Customer",
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14.5),
                   ),
                 ],
               ),
@@ -307,20 +308,15 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: reading.isCompleted
-                      ? AppColors.onlineGreen.withOpacity(0.15)
-                      : Colors.amber.withOpacity(0.15),
+                      ? const Color(0xFFDCFCE7)
+                      : const Color(0xFFFEF3C7),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: reading.isCompleted
-                        ? AppColors.onlineGreen.withOpacity(0.4)
-                        : Colors.amber.withOpacity(0.4),
-                  ),
                 ),
                 child: Text(
                   reading.isCompleted ? "COMPLETED" : (reading.readingType ? "FAST TRACK" : "PENDING"),
                   style: TextStyle(
-                    color: reading.isCompleted ? AppColors.onlineGreen : Colors.amber,
-                    fontSize: 9.5,
+                    color: reading.isCompleted ? const Color(0xFF16A34A) : const Color(0xFFB45309),
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -334,9 +330,11 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
             questionText,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 13, height: 1.3),
+            style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 12),
+          const Divider(color: Color(0xFFF1F5F9), height: 1),
+          const SizedBox(height: 10),
 
           // Price & Date & Action Button
           Row(
@@ -347,18 +345,18 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
                 children: [
                   Text(
                     "\$${reading.price.toStringAsFixed(2)}",
-                    style: const TextStyle(color: AppColors.onlineGreen, fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   if (reading.createdOn != null)
                     Text(
                       DateFormat('dd/MM/yyyy, h:mm a').format(reading.createdOn!),
-                      style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 10),
+                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 10.5),
                     ),
                 ],
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: reading.isCompleted ? AppColors.bgDarkCardElevated : const Color(0xFFB45309), // Amber-700
+                  backgroundColor: reading.isCompleted ? AppColors.primary : const Color(0xFFB45309),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),

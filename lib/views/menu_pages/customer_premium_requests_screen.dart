@@ -97,7 +97,7 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
   void _openDetailsSheet(PremiumRequestModel request) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.bgDarkCard,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -112,7 +112,7 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
                 child: Container(
                   width: 40,
                   height: 4,
-                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(color: const Color(0xFFCBD5E1), borderRadius: BorderRadius.circular(2)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -122,52 +122,59 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
                   Expanded(
                     child: Text(
                       request.title,
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: Color(0xFF0F172A), fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   _buildStatusBadge(request.status),
                 ],
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(Icons.person_outline, color: AppColors.accentGold, size: 16),
+                  const Icon(Icons.person_outline, color: AppColors.primary, size: 16),
                   const SizedBox(width: 6),
-                  Text("Advisor: ${request.advisorDisplayName}", style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 14)),
-                  const Spacer(),
-                  Text("\$${request.price.toStringAsFixed(2)}", style: const TextStyle(color: AppColors.accentGold, fontSize: 18, fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text(
+                      "Advisor: ${request.advisorDisplayName}",
+                      style: const TextStyle(color: Color(0xFF475569), fontSize: 14),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text("\$${request.price.toStringAsFixed(2)}", style: const TextStyle(color: Color(0xFF16A34A), fontSize: 18, fontWeight: FontWeight.bold)),
                 ],
               ),
               const SizedBox(height: 6),
               Text(
                 "Ordered on: ${DateFormat('MMM dd, yyyy • hh:mm a').format(request.createdOn)}",
-                style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 12),
+                style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
               ),
               if (request.completedOn != null) ...[
                 const SizedBox(height: 4),
                 Text(
                   "Completed on: ${DateFormat('MMM dd, yyyy • hh:mm a').format(request.completedOn!)}",
-                  style: const TextStyle(color: AppColors.onlineGreen, fontSize: 12),
+                  style: const TextStyle(color: Color(0xFF16A34A), fontSize: 12),
                 ),
               ],
-              const Divider(color: AppColors.borderDark, height: 24),
-              const Text("Service Details", style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Divider(color: Color(0xFFF1F5F9), height: 24),
+              const Text("Service Details", style: TextStyle(color: Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(
                 request.serviceDescription.isNotEmpty ? request.serviceDescription : "No additional description provided.",
-                style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 13, height: 1.4),
+                style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.45),
               ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.accentGold,
+                    backgroundColor: AppColors.primary,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.black, size: 18),
-                  label: const Text("Open Clarification Chat", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white, size: 18),
+                  label: const Text("Open Clarification Chat", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                   onPressed: () {
                     Navigator.pop(ctx);
                     _openConversationSheet(request);
@@ -188,28 +195,28 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
 
     switch (status.toLowerCase().trim()) {
       case 'pending':
-        bg = Colors.amber.withOpacity(0.18);
-        text = Colors.amber;
+        bg = const Color(0xFFFEF3C7);
+        text = const Color(0xFFB45309);
         icon = Icons.hourglass_top_rounded;
         break;
       case 'processing':
-        bg = Colors.blue.withOpacity(0.18);
-        text = Colors.lightBlueAccent;
+        bg = const Color(0xFFDBEAFE);
+        text = const Color(0xFF1D4ED8);
         icon = Icons.sync_rounded;
         break;
       case 'completed':
-        bg = Colors.green.withOpacity(0.18);
-        text = Colors.greenAccent;
+        bg = const Color(0xFFDCFCE7);
+        text = const Color(0xFF15803D);
         icon = Icons.check_circle_rounded;
         break;
       case 'cancelled':
-        bg = Colors.red.withOpacity(0.18);
-        text = Colors.redAccent;
+        bg = const Color(0xFFFEE2E2);
+        text = const Color(0xFFB91C1C);
         icon = Icons.cancel_outlined;
         break;
       default:
-        bg = Colors.white12;
-        text = Colors.white;
+        bg = const Color(0xFFF1F5F9);
+        text = const Color(0xFF475569);
         icon = Icons.info_outline;
     }
 
@@ -218,7 +225,7 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: text.withOpacity(0.5)),
+        border: Border.all(color: text.withOpacity(0.25)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -234,9 +241,10 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDarkHeader,
+        backgroundColor: AppColors.primary,
+        elevation: 0,
         title: const Text("My Premium Orders", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         centerTitle: true,
         leading: IconButton(
@@ -245,7 +253,7 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.accentGold),
+            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             onPressed: _loadRequests,
           ),
         ],
@@ -258,10 +266,10 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
           // Request List
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.accentGold))
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : RefreshIndicator(
                     onRefresh: _loadRequests,
-                    color: AppColors.accentGold,
+                    color: AppColors.primary,
                     child: _filteredRequests.isEmpty ? _buildEmptyState() : _buildRequestList(),
                   ),
           ),
@@ -277,9 +285,12 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
     final filters = ['All', 'Pending', 'Processing', 'Completed', 'Cancelled'];
 
     return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      color: AppColors.bgDarkCard,
+      height: 50,
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
@@ -291,12 +302,13 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
           return ChoiceChip(
             label: Text(f),
             selected: isSelected,
-            selectedColor: AppColors.accentGold,
-            backgroundColor: AppColors.bgDark,
+            selectedColor: AppColors.primary,
+            backgroundColor: const Color(0xFFF1F5F9),
+            side: BorderSide(color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0)),
             labelStyle: TextStyle(
-              color: isSelected ? Colors.black : AppColors.textSecondaryDark,
+              color: isSelected ? Colors.white : const Color(0xFF475569),
               fontSize: 12,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
             ),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             onSelected: (_) => setState(() => _selectedFilter = f),
@@ -309,22 +321,36 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
   Widget _buildEmptyState() {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       children: [
-        SizedBox(height: MediaQuery.of(context).size.height * 0.2),
-        Center(
+        SizedBox(height: MediaQuery.of(context).size.height * 0.16),
+        Container(
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.diamond_outlined, size: 56, color: Colors.white24),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF3E8FF),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.diamond_outlined, size: 36, color: AppColors.primary),
+              ),
               const SizedBox(height: 16),
               Text(
                 _selectedFilter == 'All' ? "No premium orders found" : "No $_selectedFilter orders found",
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               const Text(
                 "Orders placed for custom platinum rituals and services appear here.",
-                style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 12),
+                style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -350,11 +376,18 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
           onTap: () => _openDetailsSheet(r),
           borderRadius: BorderRadius.circular(14),
           child: Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.bgDarkCard,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.borderDark),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,11 +397,11 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: const Color(0xFFF3E8FF),
                       backgroundImage: advPhotoUrl.isNotEmpty ? NetworkImage(advPhotoUrl) : null,
                       child: advPhotoUrl.isEmpty
                           ? Text(r.advisorDisplayName.isNotEmpty ? r.advisorDisplayName[0].toUpperCase() : 'A',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))
+                              style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold))
                           : null,
                     ),
                     const SizedBox(width: 12),
@@ -378,12 +411,12 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
                         children: [
                           Text(
                             r.advisorDisplayName,
-                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             DateFormat('MMM dd, yyyy • hh:mm a').format(r.createdOn),
-                            style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 11),
+                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
                           ),
                         ],
                       ),
@@ -394,35 +427,37 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
                 const SizedBox(height: 12),
                 Text(
                   r.title,
-                  style: const TextStyle(color: AppColors.accentGold, fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AppColors.primary, fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 if (r.serviceDescription.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     r.serviceDescription,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 12, height: 1.3),
+                    style: const TextStyle(color: Color(0xFF475569), fontSize: 12, height: 1.4),
                   ),
                 ],
+                const SizedBox(height: 14),
+                const Divider(height: 1, color: Color(0xFFF1F5F9)),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Text(
                       "\$${r.price.toStringAsFixed(2)}",
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: Color(0xFF16A34A), fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const Spacer(),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.accentGold),
+                        side: const BorderSide(color: AppColors.primary),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.accentGold, size: 14),
+                      icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary, size: 14),
                       label: const Text(
                         "Messages",
-                        style: TextStyle(color: AppColors.accentGold, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       onPressed: () => _openConversationSheet(r),
                     ),
@@ -438,13 +473,16 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
 
   Widget _buildPaginationBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: AppColors.bgDarkCard,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
-            icon: const Icon(Icons.chevron_left, color: Colors.white),
+            icon: Icon(Icons.chevron_left, color: _pageNumber > 1 ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1)),
             onPressed: _pageNumber > 1
                 ? () {
                     setState(() => _pageNumber--);
@@ -454,10 +492,10 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
           ),
           Text(
             "Page $_pageNumber of $_totalPages",
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13, fontWeight: FontWeight.w600),
           ),
           IconButton(
-            icon: const Icon(Icons.chevron_right, color: Colors.white),
+            icon: Icon(Icons.chevron_right, color: _pageNumber < _totalPages ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1)),
             onPressed: _pageNumber < _totalPages
                 ? () {
                     setState(() => _pageNumber++);
@@ -622,7 +660,7 @@ class _PremiumConversationSheetState extends State<_PremiumConversationSheet> {
       height: MediaQuery.of(context).size.height * 0.85,
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: const BoxDecoration(
-        color: AppColors.bgDarkCard,
+        color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
@@ -631,7 +669,9 @@ class _PremiumConversationSheetState extends State<_PremiumConversationSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: AppColors.borderDark)),
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
             ),
             child: Row(
               children: [
@@ -641,18 +681,18 @@ class _PremiumConversationSheetState extends State<_PremiumConversationSheet> {
                     children: [
                       Text(
                         "Clarification with ${widget.request.advisorDisplayName}",
-                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       Text(
                         widget.request.title,
-                        style: const TextStyle(color: AppColors.accentGold, fontSize: 12),
+                        style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w500),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
+                  icon: const Icon(Icons.close, color: Color(0xFF64748B)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -661,98 +701,112 @@ class _PremiumConversationSheetState extends State<_PremiumConversationSheet> {
 
           // Message Thread
           Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.accentGold))
-                : _messages.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.forum_outlined, color: Colors.white24, size: 48),
-                            SizedBox(height: 12),
-                            Text("No clarification messages yet.", style: TextStyle(color: AppColors.textSecondaryDark)),
-                            SizedBox(height: 4),
-                            Text("You or your advisor can post queries here.", style: TextStyle(color: Colors.white38, fontSize: 11)),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _messages.length,
-                        itemBuilder: (context, idx) {
-                          final msg = _messages[idx];
-                          final isMe = !(msg.isAdvisor == true);
-                          final senderName = isMe
-                              ? "You"
-                              : ((msg.userName != null && msg.userName!.isNotEmpty)
-                                  ? msg.userName!
-                                  : widget.request.advisorDisplayName);
+            child: Container(
+              color: const Color(0xFFF8FAFC),
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                  : _messages.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: const [
+                              Icon(Icons.forum_outlined, color: Color(0xFFCBD5E1), size: 48),
+                              SizedBox(height: 12),
+                              Text("No clarification messages yet.", style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w600)),
+                              SizedBox(height: 4),
+                              Text("You or your advisor can post queries here.", style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
+                            ],
+                          ),
+                        )
+                      : ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _messages.length,
+                          itemBuilder: (context, idx) {
+                            final msg = _messages[idx];
+                            final isMe = !(msg.isAdvisor == true);
+                            final senderName = isMe
+                                ? "You"
+                                : ((msg.userName != null && msg.userName!.isNotEmpty)
+                                    ? msg.userName!
+                                    : widget.request.advisorDisplayName);
 
-                          return Align(
-                            alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                            child: Container(
-                              margin: const EdgeInsets.symmetric(vertical: 6),
-                              padding: const EdgeInsets.all(12),
-                              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-                              decoration: BoxDecoration(
-                                color: isMe ? const Color(0xFF2E7D32) : const Color(0xFF24153E),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: isMe ? Colors.green.shade400 : AppColors.borderDark),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        senderName,
-                                        style: TextStyle(
-                                          color: isMe ? Colors.white : AppColors.accentGold,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
+                            return Align(
+                              alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                              child: Container(
+                                margin: const EdgeInsets.symmetric(vertical: 6),
+                                padding: const EdgeInsets.all(12),
+                                constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
+                                decoration: BoxDecoration(
+                                  color: isMe ? const Color(0xFF369A23) : Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: isMe ? const Color(0xFF2E851D) : const Color(0xFFE2E8F0)),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          senderName,
+                                          style: TextStyle(
+                                            color: isMe ? Colors.white : AppColors.primary,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        DateFormat('hh:mm a').format(msg.createDate),
-                                        style: const TextStyle(color: Colors.white54, fontSize: 9),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    msg.messageText,
-                                    style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
-                                  ),
-                                ],
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          DateFormat('hh:mm a').format(msg.createDate),
+                                          style: TextStyle(color: isMe ? Colors.white70 : const Color(0xFF94A3B8), fontSize: 9),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      msg.messageText,
+                                      style: TextStyle(color: isMe ? Colors.white : const Color(0xFF0F172A), fontSize: 13, height: 1.35),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                            );
+                          },
+                        ),
+            ),
           ),
 
           // Composer
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: const BoxDecoration(
-              color: AppColors.bgDark,
-              border: Border(top: BorderSide(color: AppColors.borderDark)),
+              color: Colors.white,
+              border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
             ),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _messageController,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
                     decoration: InputDecoration(
                       hintText: "Reply to advisor...",
-                      hintStyle: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+                      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: AppColors.primary),
+                      ),
                       filled: true,
-                      fillColor: AppColors.bgDarkCard,
+                      fillColor: const Color(0xFFF8FAFC),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     ),
                   ),
@@ -760,8 +814,8 @@ class _PremiumConversationSheetState extends State<_PremiumConversationSheet> {
                 const SizedBox(width: 8),
                 IconButton(
                   icon: _isSending
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.accentGold, strokeWidth: 2))
-                      : const Icon(Icons.send_rounded, color: AppColors.accentGold),
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2))
+                      : const Icon(Icons.send_rounded, color: AppColors.primary),
                   onPressed: _isSending ? null : _sendMessage,
                 ),
               ],

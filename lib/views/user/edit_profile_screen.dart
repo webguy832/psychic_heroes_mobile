@@ -147,8 +147,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final userProv = Provider.of<UserProvider>(context);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text("Edit Profile & Contact Info"),
+        backgroundColor: AppColors.primary,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text("Edit Profile & Contact Info", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       body: SingleChildScrollView(
         padding: AppStyles.paddingPage,
@@ -162,21 +166,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: AppColors.cardGradient,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                  border: Border.all(color: AppColors.borderDark),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
                     Text(
                       "Profile and Contact Info",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.accentGold),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary),
                     ),
                     SizedBox(height: 4),
                     Text(
                       "Update your personal profile, address, and contact details in sync with your account.",
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondaryDark),
+                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                     ),
                   ],
                 ),
@@ -272,17 +283,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.bgDarkCard,
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                        border: Border.all(color: AppColors.borderDark),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: _selectedZodiac,
                           isExpanded: true,
-                          dropdownColor: AppColors.bgDarkCard,
-                          style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 13),
-                          icon: const Icon(Icons.arrow_drop_down, color: AppColors.accentGold),
+                          dropdownColor: Colors.white,
+                          style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                          icon: const Icon(Icons.arrow_drop_down, color: AppColors.primary),
                           items: _zodiacSigns.map((z) => DropdownMenuItem(
                             value: z,
                             child: Text(z),
@@ -300,7 +311,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 16),
 
               // Address Section (Matching Angular customer-dashboard-profile)
-              const Text("Address Details", style: TextStyle(color: AppColors.accentGold, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text("Address Details", style: TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
 
               CustomTextField(
@@ -342,7 +353,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 16),
 
               // About / User Description
-              const Text("About & Spiritual Intentions", style: TextStyle(color: AppColors.accentGold, fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text("About & Spiritual Intentions", style: TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               CustomTextField(
                 controller: _bioController,
@@ -354,17 +365,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 16),
 
               // Gender Selector
-              const Text("Gender", style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 13, fontWeight: FontWeight.bold)),
+              const Text("Gender", style: TextStyle(color: Color(0xFF475569), fontSize: 13, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: _genders.map((g) {
                   final isSelected = _selectedGender == g;
                   return ChoiceChip(
-                    label: Text(g, style: TextStyle(color: isSelected ? Colors.white : AppColors.textSecondaryDark, fontSize: 12)),
+                    label: Text(g, style: TextStyle(color: isSelected ? Colors.white : const Color(0xFF475569), fontSize: 12)),
                     selected: isSelected,
                     selectedColor: AppColors.primary,
-                    backgroundColor: AppColors.bgDarkCard,
+                    backgroundColor: Colors.white,
+                    side: BorderSide(color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0)),
                     onSelected: (selected) {
                       if (selected) setState(() => _selectedGender = g);
                     },

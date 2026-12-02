@@ -172,10 +172,10 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.bgDarkCard,
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.onlineGreen, width: 2),
+          side: const BorderSide(color: Color(0xFF16A34A), width: 1.5),
         ),
         contentPadding: const EdgeInsets.all(24),
         content: Column(
@@ -184,22 +184,22 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.onlineGreen.withOpacity(0.15),
+                color: const Color(0xFFDCFCE7),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.onlineGreen, width: 2),
+                border: Border.all(color: const Color(0xFF16A34A), width: 2),
               ),
-              child: const Icon(Icons.check_circle_rounded, color: AppColors.onlineGreen, size: 50),
+              child: const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 50),
             ),
             const SizedBox(height: 18),
             const Text(
               "Reading Completed!",
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(color: Color(0xFF0F172A), fontSize: 20, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
             Text(
               "Your final reading has been successfully delivered to $clientName. The order is now completed and $priceStr has been credited to your account.",
-              style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 13, height: 1.4),
+              style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.4),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -208,13 +208,14 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
               height: 46,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.onlineGreen,
+                  backgroundColor: const Color(0xFF369A23),
+                  elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 18),
+                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 18),
                 label: const Text(
                   "Return to Requests List",
-                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14),
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 onPressed: () {
                   Navigator.pop(ctx);
@@ -230,7 +231,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
               },
               child: const Text(
                 "Stay & View Completed Reading",
-                style: TextStyle(color: AppColors.accentGold, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -246,10 +247,10 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.bgDarkCard,
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Colors.amber, width: 1.5),
+          side: const BorderSide(color: Color(0xFFD97706), width: 1.5),
         ),
         contentPadding: const EdgeInsets.all(24),
         content: Column(
@@ -258,22 +259,22 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.amber.withOpacity(0.15),
+                color: const Color(0xFFFEF3C7),
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.amber, width: 2),
+                border: Border.all(color: const Color(0xFFD97706), width: 2),
               ),
-              child: const Icon(Icons.help_outline_rounded, color: Colors.amber, size: 44),
+              child: const Icon(Icons.help_outline_rounded, color: Color(0xFFB45309), size: 44),
             ),
             const SizedBox(height: 18),
             const Text(
               "Clarification Query Sent!",
-              style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
+              style: TextStyle(color: Color(0xFF0F172A), fontSize: 19, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
             Text(
               "Your query has been sent to $clientName. The reading request remains in progress and you will be notified when they reply.",
-              style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 13, height: 1.4),
+              style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.4),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -282,7 +283,8 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
               height: 46,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFB45309), // Amber-700
+                  backgroundColor: const Color(0xFFB45309),
+                  elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 18),
@@ -304,7 +306,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
               },
               child: const Text(
                 "Stay on Thread",
-                style: TextStyle(color: AppColors.accentGold, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -319,9 +321,9 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
     final currentAdvisorId = userProv.user?.id ?? "";
 
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDarkCard,
+        backgroundColor: AppColors.primary,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
@@ -333,9 +335,9 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentGold)))
+          ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary)))
           : _textReading == null
-              ? const Center(child: Text("Reading request not found.", style: TextStyle(color: Colors.white70)))
+              ? const Center(child: Text("Reading request not found.", style: TextStyle(color: Color(0xFF475569))))
               : SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   child: Column(
@@ -345,9 +347,16 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.bgDarkCard,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.borderDark),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.03),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,39 +364,45 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    const Icon(Icons.person_pin_rounded, color: AppColors.accentGold, size: 22),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      _textReading!.customerName.isNotEmpty
-                                          ? _textReading!.customerName
-                                          : "Client Request",
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.person_pin_rounded, color: AppColors.primary, size: 22),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          _textReading!.customerName.isNotEmpty
+                                              ? _textReading!.customerName
+                                              : "Client Request",
+                                          style: const TextStyle(
+                                            color: Color(0xFF0F172A),
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
                                     color: _textReading!.isCompleted
-                                        ? AppColors.onlineGreen.withOpacity(0.15)
-                                        : Colors.amber.withOpacity(0.15),
+                                        ? const Color(0xFFDCFCE7)
+                                        : const Color(0xFFFEF3C7),
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
                                       color: _textReading!.isCompleted
-                                          ? AppColors.onlineGreen.withOpacity(0.5)
-                                          : Colors.amber.withOpacity(0.5),
+                                          ? const Color(0xFF86EFAC)
+                                          : const Color(0xFFFDE68A),
                                     ),
                                   ),
                                   child: Text(
                                     _textReading!.isCompleted ? "COMPLETED" : "IN PROGRESS",
                                     style: TextStyle(
-                                      color: _textReading!.isCompleted ? AppColors.onlineGreen : Colors.amber,
+                                      color: _textReading!.isCompleted ? const Color(0xFF15803D) : const Color(0xFFB45309),
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -395,7 +410,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                 ),
                               ],
                             ),
-                            const Divider(color: AppColors.borderDark, height: 24),
+                            const Divider(color: Color(0xFFF1F5F9), height: 24),
                             Row(
                               children: [
                                 Expanded(
@@ -435,7 +450,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                     label: "Price / Earnings",
                                     value: "\$${_textReading!.price.toStringAsFixed(2)}",
                                     icon: Icons.payments_rounded,
-                                    valueColor: AppColors.onlineGreen,
+                                    valueColor: const Color(0xFF16A34A),
                                   ),
                                 ),
                               ],
@@ -449,23 +464,23 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.bgDarkCard,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.borderDark),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
                               "SPECIFIC QUESTION",
-                              style: TextStyle(color: AppColors.accentCyan, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.4),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               _textReading!.specQuestion != null && _textReading!.specQuestion!.isNotEmpty
                                   ? _textReading!.specQuestion!
                                   : "No specific question provided.",
-                              style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13, height: 1.45),
                             ),
                           ],
                         ),
@@ -476,21 +491,21 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.bgDarkCard,
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.borderDark),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
                               "GENERAL SITUATION & CONTEXT",
-                              style: TextStyle(color: AppColors.accentGold, fontSize: 11, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: Color(0xFFB45309), fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 0.4),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               _textReading!.generalDescription,
-                              style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 13, height: 1.4),
+                              style: const TextStyle(color: Color(0xFF475569), fontSize: 13, height: 1.45),
                             ),
                           ],
                         ),
@@ -502,18 +517,18 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: AppColors.bgDarkCard,
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.borderDark),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.attach_file_rounded, color: AppColors.accentCyan, size: 20),
+                              const Icon(Icons.attach_file_rounded, color: AppColors.primary, size: 20),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   "Attachment: ${_textReading!.photoUrl!.split('/').last}",
-                                  style: const TextStyle(color: AppColors.accentCyan, fontSize: 13),
+                                  style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w500),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -529,12 +544,12 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              "💬 Conversation & Clarifications",
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                              "Conversation & Clarifications",
+                              style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                             Text(
                               "${_conversationMessages.length} message${_conversationMessages.length == 1 ? '' : 's'}",
-                              style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 11),
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
                             ),
                           ],
                         ),
@@ -546,10 +561,10 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: isAdv ? Colors.amber.withOpacity(0.1) : AppColors.onlineGreen.withOpacity(0.1),
+                              color: isAdv ? const Color(0xFFFFFBEB) : const Color(0xFFF0FDF4),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: isAdv ? Colors.amber.withOpacity(0.35) : AppColors.onlineGreen.withOpacity(0.35),
+                                color: isAdv ? const Color(0xFFFDE68A) : const Color(0xFFBBF7D0),
                               ),
                             ),
                             child: Column(
@@ -558,40 +573,49 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          isAdv ? "You (Advisor)" : (msg.userName ?? "Customer"),
-                                          style: TextStyle(
-                                            color: isAdv ? Colors.amber : AppColors.onlineGreen,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              isAdv ? "You (Advisor)" : (msg.userName ?? "Customer"),
+                                              style: TextStyle(
+                                                color: isAdv ? const Color(0xFFB45309) : const Color(0xFF15803D),
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 12,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: isAdv ? Colors.amber : AppColors.onlineGreen,
-                                            borderRadius: BorderRadius.circular(6),
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: isAdv ? const Color(0xFFFEF3C7) : const Color(0xFFDCFCE7),
+                                              borderRadius: BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              isAdv ? "Clarification" : "Customer Reply",
+                                              style: TextStyle(
+                                                color: isAdv ? const Color(0xFFB45309) : const Color(0xFF15803D),
+                                                fontSize: 9,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
                                           ),
-                                          child: Text(
-                                            isAdv ? "Advisor Clarification Query" : "Customer Response",
-                                            style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.bold),
-                                          ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                     Text(
                                       DateFormat('dd/MM, h:mm a').format(msg.createDate),
-                                      style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 10),
+                                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   msg.messageText,
-                                  style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.3),
+                                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13, height: 1.35),
                                 ),
                               ],
                             ),
@@ -605,27 +629,27 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppColors.onlineGreen.withOpacity(0.12),
+                            color: const Color(0xFFF0FDF4),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.onlineGreen.withOpacity(0.4)),
+                            border: Border.all(color: const Color(0xFFBBF7D0)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: const [
-                                  Icon(Icons.check_circle_rounded, color: AppColors.onlineGreen, size: 20),
+                                  Icon(Icons.check_circle_rounded, color: Color(0xFF15803D), size: 20),
                                   SizedBox(width: 8),
                                   Text(
                                     "Completed Reading Delivered",
-                                    style: TextStyle(color: AppColors.onlineGreen, fontWeight: FontWeight.bold, fontSize: 14),
+                                    style: TextStyle(color: Color(0xFF15803D), fontWeight: FontWeight.bold, fontSize: 14),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 10),
                               Text(
                                 _textReading!.finalReadingText!,
-                                style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.5),
+                                style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14, height: 1.5),
                               ),
                             ],
                           ),
@@ -640,13 +664,12 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                             Expanded(
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _isRaiseQueryOpen ? Colors.amber.shade700 : AppColors.bgDarkCardElevated,
+                                  backgroundColor: _isRaiseQueryOpen ? const Color(0xFFB45309) : Colors.white,
+                                  elevation: 0,
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
-                                    side: BorderSide(
-                                      color: _isRaiseQueryOpen ? Colors.amber : Colors.amber.withOpacity(0.5),
-                                    ),
+                                    side: const BorderSide(color: Color(0xFFD97706)),
                                   ),
                                 ),
                                 onPressed: () {
@@ -658,7 +681,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                 child: Text(
                                   "Ask Clarification Query",
                                   style: TextStyle(
-                                    color: _isRaiseQueryOpen ? Colors.black : Colors.amber,
+                                    color: _isRaiseQueryOpen ? Colors.white : const Color(0xFFB45309),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12.5,
                                   ),
@@ -669,13 +692,12 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                             Expanded(
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _isFinalSubmissionOpen ? AppColors.onlineGreen : AppColors.bgDarkCardElevated,
+                                  backgroundColor: _isFinalSubmissionOpen ? const Color(0xFF369A23) : Colors.white,
+                                  elevation: 0,
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
-                                    side: BorderSide(
-                                      color: _isFinalSubmissionOpen ? AppColors.onlineGreen : AppColors.onlineGreen.withOpacity(0.5),
-                                    ),
+                                    side: const BorderSide(color: Color(0xFF369A23)),
                                   ),
                                 ),
                                 onPressed: () {
@@ -687,7 +709,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                 child: Text(
                                   "Submit Final Reading",
                                   style: TextStyle(
-                                    color: _isFinalSubmissionOpen ? Colors.black : AppColors.onlineGreen,
+                                    color: _isFinalSubmissionOpen ? Colors.white : const Color(0xFF15803D),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12.5,
                                   ),
@@ -703,9 +725,9 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.amber.withOpacity(0.08),
+                              color: const Color(0xFFFFFBEB),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.amber.withOpacity(0.4)),
+                              border: Border.all(color: const Color(0xFFFDE68A)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -715,17 +737,17 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                   children: [
                                     const Text(
                                       "Clarification Query to Customer",
-                                      style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13),
+                                      style: TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.bold, fontSize: 13),
                                     ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: Colors.amber.withOpacity(0.2),
+                                        color: const Color(0xFFFEF3C7),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Text(
                                         "Keeps Reading In Progress",
-                                        style: TextStyle(color: Colors.amber, fontSize: 10, fontWeight: FontWeight.bold),
+                                        style: TextStyle(color: Color(0xFFB45309), fontSize: 10, fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ],
@@ -733,22 +755,22 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                 const SizedBox(height: 4),
                                 const Text(
                                   "Ask the customer a question if you need more details. This will NOT complete the order.",
-                                  style: TextStyle(color: AppColors.textPrimaryDark, fontSize: 11),
+                                  style: TextStyle(color: Color(0xFF475569), fontSize: 11),
                                 ),
                                 const SizedBox(height: 10),
                                 TextFormField(
                                   controller: _clarificationController,
                                   maxLines: 3,
-                                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
                                   decoration: InputDecoration(
                                     hintText: "Write your clarification query for the customer...",
-                                    hintStyle: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+                                    hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                                     filled: true,
-                                    fillColor: AppColors.bgDark,
+                                    fillColor: Colors.white,
                                     contentPadding: const EdgeInsets.all(12),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.borderDark)),
-                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.borderDark)),
-                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Colors.amber)),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFD97706))),
                                   ),
                                 ),
                                 const SizedBox(height: 12),
@@ -756,7 +778,8 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                   alignment: Alignment.centerRight,
                                   child: ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.amber.shade700,
+                                      backgroundColor: const Color(0xFFB45309),
+                                      elevation: 0,
                                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
@@ -765,11 +788,11 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                         ? const SizedBox(
                                             height: 16,
                                             width: 16,
-                                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                           )
                                         : const Text(
                                             "Send Query to Customer",
-                                            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12),
+                                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                                           ),
                                   ),
                                 ),
@@ -784,9 +807,9 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: AppColors.onlineGreen.withOpacity(0.08),
+                              color: const Color(0xFFF0FDF4),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.onlineGreen.withOpacity(0.4)),
+                              border: Border.all(color: const Color(0xFFBBF7D0)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -796,17 +819,17 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                   children: [
                                     const Text(
                                       "Final Reading Submission",
-                                      style: TextStyle(color: AppColors.onlineGreen, fontWeight: FontWeight.bold, fontSize: 13),
+                                      style: TextStyle(color: Color(0xFF15803D), fontWeight: FontWeight.bold, fontSize: 13),
                                     ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                       decoration: BoxDecoration(
-                                        color: AppColors.onlineGreen.withOpacity(0.2),
+                                        color: const Color(0xFFDCFCE7),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Text(
                                         "Completes Order",
-                                        style: TextStyle(color: AppColors.onlineGreen, fontSize: 10, fontWeight: FontWeight.bold),
+                                        style: TextStyle(color: Color(0xFF15803D), fontSize: 10, fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ],
@@ -814,22 +837,22 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                 const SizedBox(height: 4),
                                 const Text(
                                   "Provide your completed reading. Submitting this delivers your answer, completes the order, and credits your account.",
-                                  style: TextStyle(color: AppColors.textPrimaryDark, fontSize: 11),
+                                  style: TextStyle(color: Color(0xFF475569), fontSize: 11),
                                 ),
                                 const SizedBox(height: 10),
                                 TextFormField(
                                   controller: _finalReadingController,
                                   maxLines: 6,
-                                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
                                   decoration: InputDecoration(
                                     hintText: "Write your complete final reading submission...",
-                                    hintStyle: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+                                    hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                                     filled: true,
-                                    fillColor: AppColors.bgDark,
+                                    fillColor: Colors.white,
                                     contentPadding: const EdgeInsets.all(12),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.borderDark)),
-                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.borderDark)),
-                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.onlineGreen)),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
+                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF369A23))),
                                   ),
                                 ),
                                 const SizedBox(height: 12),
@@ -837,7 +860,8 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                   alignment: Alignment.centerRight,
                                   child: ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.onlineGreen,
+                                      backgroundColor: const Color(0xFF369A23),
+                                      elevation: 0,
                                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
@@ -846,11 +870,11 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                         ? const SizedBox(
                                             height: 16,
                                             width: 16,
-                                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                           )
                                         : const Text(
                                             "Submit Final Reading & Complete",
-                                            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12),
+                                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
                                           ),
                                   ),
                                 ),
@@ -874,24 +898,24 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.bgDark,
+        color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.borderDark),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 14, color: AppColors.accentGold),
+              Icon(icon, size: 14, color: AppColors.primary),
               const SizedBox(width: 6),
-              Text(label, style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 10)),
+              Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10)),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: TextStyle(color: valueColor ?? Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+            style: TextStyle(color: valueColor ?? const Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 12),
             overflow: TextOverflow.ellipsis,
           ),
         ],
