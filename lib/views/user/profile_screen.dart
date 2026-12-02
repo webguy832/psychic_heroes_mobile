@@ -44,22 +44,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (!auth.isLoggedIn) {
       return Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.account_circle_outlined, size: 80, color: AppColors.primaryLight),
+              const Icon(Icons.account_circle_outlined, size: 80, color: AppColors.primary),
               const SizedBox(height: 16),
               const Text(
                 "Sign in to view your profile",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
                 onPressed: () {
                   Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
                 },
-                child: const Text("Sign In Now"),
+                child: const Text("Sign In Now", style: TextStyle(color: Colors.white)),
               ),
             ],
           ),
@@ -69,6 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (userProv.isLoading && user == null) {
       return const Scaffold(
+        backgroundColor: Color(0xFFF8FAFC),
         body: LoadingIndicator(message: "Loading Profile..."),
       );
     }
@@ -76,11 +79,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isAdvisor = userProv.isAdvisor;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: Text(isAdvisor ? "Advisor Profile" : "User Profile"),
+        backgroundColor: AppColors.primary,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(isAdvisor ? "Advisor Profile" : "User Profile", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_note_rounded),
+            icon: const Icon(Icons.edit_note_rounded, color: Colors.white),
             onPressed: () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
             },
@@ -95,16 +102,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: AppColors.cardGradient,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(AppStyles.borderRadiusLarge),
-                border: Border.all(color: AppColors.borderDark),
-                boxShadow: [AppStyles.cardShadow],
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
               child: Column(
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: const Color(0xFFF3E8FF),
                     backgroundImage: user?.profilePhoto != null && user!.profilePhoto!.isNotEmpty
                         ? NetworkImage(user!.profilePhoto!.startsWith('http') ? user!.profilePhoto! : '${ApiEndpoints.imageBaseUrl}${user!.profilePhoto}')
                         : null,
@@ -113,7 +126,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             user?.displayName.isNotEmpty == true
                                 ? user!.displayName[0].toUpperCase()
                                 : 'U',
-                            style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+                            style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: AppColors.primary),
                           )
                         : null,
                   ),
@@ -124,21 +137,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Flexible(
                         child: Text(
                           user?.displayName ?? "Member",
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimaryDark),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: isAdvisor ? AppColors.accentGold : AppColors.primaryLight,
+                          color: isAdvisor ? const Color(0xFFFEF3C7) : const Color(0xFFF3E8FF),
                           borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: isAdvisor ? const Color(0xFFFDE68A) : const Color(0xFFE9D5FF)),
                         ),
                         child: Text(
                           isAdvisor ? "ADVISOR" : "CUSTOMER",
                           style: TextStyle(
-                            color: isAdvisor ? Colors.black : Colors.white,
+                            color: isAdvisor ? const Color(0xFFB45309) : AppColors.primary,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -150,30 +164,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (user?.email != null && user!.email.isNotEmpty)
                     Text(
                       user!.email,
-                      style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13),
+                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
                     ),
                   if (user?.phoneNumber != null && user!.phoneNumber!.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
                       user.phoneNumber!,
-                      style: const TextStyle(color: AppColors.accentGold, fontSize: 12),
+                      style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w500),
                     ),
                   ],
                   const SizedBox(height: 16),
-                  const Divider(color: AppColors.borderDark),
+                  const Divider(color: Color(0xFFF1F5F9)),
                   const SizedBox(height: 12),
                   
                   // Balance & Points Stats (4 Dynamic items matching Angular)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildStatItem("Wallet Balance", "\$${(user?.walletBalance ?? 0.0).toStringAsFixed(2)}", AppColors.accentGold),
-                      Container(width: 1, height: 36, color: AppColors.borderDark),
-                      _buildStatItem("Free Minutes", "${user?.freeMinutes ?? 0} Mins", AppColors.accentCyan),
-                      Container(width: 1, height: 36, color: AppColors.borderDark),
-                      _buildStatItem("Karma Points", "${user?.karmaPoints ?? 0} Pts", AppColors.successGreen),
-                      Container(width: 1, height: 36, color: AppColors.borderDark),
-                      _buildStatItem("Tier", user?.tierLevel ?? "Member", AppColors.textPrimaryDark),
+                      _buildStatItem("Wallet Balance", "\$${(user?.walletBalance ?? 0.0).toStringAsFixed(2)}", const Color(0xFF16A34A)),
+                      Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
+                      _buildStatItem("Free Minutes", "${user?.freeMinutes ?? 0} Mins", const Color(0xFF2563EB)),
+                      Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
+                      _buildStatItem("Karma Points", "${user?.karmaPoints ?? 0} Pts", const Color(0xFFB45309)),
+                      Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
+                      _buildStatItem("Tier", user?.tierLevel ?? "Member", AppColors.primary),
                     ],
                   ),
                 ],
@@ -186,9 +200,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.bgDarkCard,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                border: Border.all(color: AppColors.borderDark),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,16 +219,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       const Text(
                         "Personal Details",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimaryDark),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A)),
                       ),
                       TextButton.icon(
-                        icon: const Icon(Icons.edit, size: 14, color: AppColors.accentGold),
-                        label: const Text("Edit", style: TextStyle(color: AppColors.accentGold, fontSize: 13)),
+                        icon: const Icon(Icons.edit, size: 14, color: AppColors.primary),
+                        label: const Text("Edit", style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
                         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen())),
                       ),
                     ],
                   ),
-                  const Divider(color: AppColors.borderDark),
+                  const Divider(color: Color(0xFFF1F5F9)),
                   _buildDetailRow("Screen Name", (user?.screenName != null && user!.screenName!.isNotEmpty) ? user.screenName! : (user?.displayName ?? "Not set")),
                   _buildDetailRow("First Name", (user?.firstName != null && user!.firstName!.isNotEmpty) ? user.firstName! : "Not set"),
                   _buildDetailRow("Last Name", (user?.lastName != null && user!.lastName!.isNotEmpty) ? user.lastName! : "Not set"),
@@ -218,21 +239,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildDetailRow("City / State", (user?.addressCity != null || user?.addressState != null) ? "${user?.addressCity ?? ''} ${user?.addressState ?? ''}".trim() : "Not set"),
                   _buildDetailRow("Country", (user?.addressCountry != null && user!.addressCountry!.isNotEmpty) ? user.addressCountry! : (user?.country ?? "Not set")),
                   if (user?.affiliateLink != null && user!.affiliateLink!.isNotEmpty) ...[
-                    const Divider(color: AppColors.borderDark),
+                    const Divider(color: Color(0xFFF1F5F9)),
                     const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text("Referral Link", style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 13)),
+                        const Text("Referral Link", style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                         Row(
                           children: [
                             Text(
                               user.affiliateLink!.length > 24 ? '${user.affiliateLink!.substring(0, 22)}...' : user.affiliateLink!,
-                              style: const TextStyle(color: AppColors.accentCyan, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(width: 4),
                             IconButton(
-                              icon: const Icon(Icons.copy_rounded, size: 16, color: AppColors.accentGold),
+                              icon: const Icon(Icons.copy_rounded, size: 16, color: AppColors.primary),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(),
                               onPressed: () {
@@ -342,7 +363,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: AppColors.textSecondaryDark),
+          style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
         ),
       ],
     );
@@ -354,8 +375,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13)),
-          Text(value, style: const TextStyle(color: AppColors.textPrimaryDark, fontWeight: FontWeight.w600, fontSize: 13)),
+          Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+          Flexible(
+            child: Text(
+              value,
+              style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 13),
+              textAlign: TextAlign.right,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );
@@ -371,21 +399,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.bgDarkCard,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-        border: Border.all(color: AppColors.borderDark),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: ListTile(
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.15),
+            color: const Color(0xFFF3E8FF),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: AppColors.primaryLight),
+          child: Icon(icon, color: AppColors.primary),
         ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimaryDark)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondaryDark)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+        subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -402,7 +437,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             const SizedBox(width: 4),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textSecondaryDark),
+            const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFF94A3B8)),
           ],
         ),
         onTap: onTap,

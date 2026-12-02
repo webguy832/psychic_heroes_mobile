@@ -34,10 +34,10 @@ class CategoryChipWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
                 gradient: isSelected ? AppColors.primaryGradient : null,
-                color: isSelected ? null : AppColors.bgDarkCard,
+                color: isSelected ? null : Colors.white,
                 borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : AppColors.borderDark,
+                  color: isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
                 ),
                 boxShadow: isSelected ? [AppStyles.glowingShadow(AppColors.primary)] : null,
               ),
@@ -45,8 +45,8 @@ class CategoryChipWidget extends StatelessWidget {
                 child: Text(
                   cat.name,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.textSecondaryDark,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    color: isSelected ? Colors.white : const Color(0xFF475569),
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     fontSize: 13,
                   ),
                 ),

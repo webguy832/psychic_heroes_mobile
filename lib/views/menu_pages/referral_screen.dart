@@ -49,22 +49,22 @@ class _ReferralScreenState extends State<ReferralScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.bgDarkCard,
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: const [
-            Icon(Icons.stars_rounded, color: AppColors.accentGold, size: 28),
+            Icon(Icons.stars_rounded, color: Color(0xFFD97706), size: 28),
             SizedBox(width: 8),
-            Text("Reward Redeemed!", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+            Text("Reward Redeemed!", style: TextStyle(color: Color(0xFF0F172A), fontSize: 18, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
           "Successfully redeemed '${item['title']}' for $pointsNeeded Karma Points! Your reward bonus has been added to your profile.",
-          style: const TextStyle(color: AppColors.textPrimaryDark, fontSize: 14),
+          style: const TextStyle(color: Color(0xFF475569), fontSize: 14),
         ),
         actions: [
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryLight),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             onPressed: () => Navigator.pop(ctx),
             child: const Text("Awesome!", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
           ),

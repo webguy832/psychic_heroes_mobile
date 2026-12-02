@@ -641,7 +641,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
       builder: (ctx) => Container(
         padding: const EdgeInsets.all(24),
         decoration: const BoxDecoration(
-          color: AppColors.bgDarkCard,
+          color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -652,18 +652,18 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
               child: Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: const Color(0xFFCBD5E1), borderRadius: BorderRadius.circular(2)),
               ),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: const Color(0xFFF3E8FF),
                   radius: 24,
                   child: Text(
                     adv.name.isNotEmpty ? adv.name[0].toUpperCase() : 'A',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -673,11 +673,11 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                     children: [
                       Text(
                         "Start $mode with ${adv.name}",
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimaryDark),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                       ),
                       Text(
                         adv.displayTitle,
-                        style: const TextStyle(fontSize: 12, color: AppColors.accentGold),
+                        style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
@@ -685,7 +685,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            const Divider(color: AppColors.borderDark),
+            const Divider(color: Color(0xFFE2E8F0)),
             const SizedBox(height: 12),
             _buildBillingRow("Rate per Minute", "\$${rate.toStringAsFixed(2)} / min"),
             _buildBillingRow(
@@ -780,9 +780,10 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                 showDialog(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    backgroundColor: AppColors.bgDarkCard,
-                    title: Text(sessionProv.declineTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    content: Text(sessionProv.declineMessage, style: const TextStyle(color: AppColors.textPrimaryDark, height: 1.4)),
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    title: Text(sessionProv.declineTitle, style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+                    content: Text(sessionProv.declineMessage, style: const TextStyle(color: Color(0xFF475569), height: 1.4)),
                     actions: [
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
@@ -827,7 +828,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
 
             return Dialog(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              backgroundColor: AppColors.bgDarkCard,
+              backgroundColor: Colors.white,
               child: Padding(
                 padding: const EdgeInsets.all(24.0),
                 child: Column(
@@ -841,15 +842,15 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                           height: 80,
                           child: CircularProgressIndicator(
                             strokeWidth: 3,
-                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.accentGold),
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
                           ),
                         ),
                         CircleAvatar(
                           radius: 32,
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: const Color(0xFFF3E8FF),
                           child: Text(
                             (adv != null && adv.name.isNotEmpty) ? adv.name[0].toUpperCase() : 'A',
-                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.primary),
                           ),
                         ),
                       ],
@@ -857,13 +858,13 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                     const SizedBox(height: 20),
                     Text(
                       "Waiting for ${adv?.name ?? 'Advisor'}",
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       "Notification sent! Session will begin as soon as ${adv?.name ?? 'Advisor'} accepts your $mode request.",
-                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondaryDark, height: 1.4),
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.4),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 14),
@@ -871,18 +872,18 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.15),
+                        color: const Color(0xFFFEF3C7),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.accentGold.withOpacity(0.5)),
+                        border: Border.all(color: const Color(0xFFFDE68A)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.timer_outlined, color: AppColors.accentGold, size: 16),
+                          const Icon(Icons.timer_outlined, color: Color(0xFFB45309), size: 16),
                           const SizedBox(width: 6),
                           Text(
                             "Auto-cancels in ${sessionProv.waitingSecondsLeft}s",
-                            style: const TextStyle(color: AppColors.accentGold, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Color(0xFFB45309), fontSize: 12, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -890,7 +891,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                     const SizedBox(height: 20),
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.white38),
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
                       ),
@@ -899,7 +900,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                         sessionProv.cancelSessionRequest();
                         Navigator.of(dialogCtx).pop();
                       },
-                      child: const Text("Cancel Request", style: TextStyle(color: Colors.white)),
+                      child: const Text("Cancel Request", style: TextStyle(color: Color(0xFF0F172A))),
                     ),
                   ],
                 ),
@@ -919,8 +920,8 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondaryDark, fontSize: 13)),
-          Text(value, style: const TextStyle(color: AppColors.accentGold, fontWeight: FontWeight.bold, fontSize: 13)),
+          Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+          Text(value, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
         ],
       ),
     );
