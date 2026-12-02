@@ -231,38 +231,53 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
     _checkAndShowIncomingRequestDialog(context, sessionProv);
 
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: AppColors.bgDarkCard,
-        elevation: 2,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
         title: const Text(
           "Advisor Dashboard",
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
         ),
         actions: [
           // Online / Offline Status Toggle
-          Row(
-            children: [
-              Text(
-                sessionProv.isAdvisorOnline ? "ONLINE" : "OFFLINE",
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: sessionProv.isAdvisorOnline ? AppColors.onlineGreen : Colors.grey,
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: sessionProv.isAdvisorOnline
+                        ? AppColors.onlineGreen.withOpacity(0.2)
+                        : Colors.white12,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    sessionProv.isAdvisorOnline ? "ONLINE" : "OFFLINE",
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                      color: sessionProv.isAdvisorOnline ? const Color(0xFF4ADE80) : Colors.white70,
+                    ),
+                  ),
                 ),
-              ),
-              Switch(
-                value: sessionProv.isAdvisorOnline,
-                activeColor: AppColors.onlineGreen,
-                onChanged: (_) => sessionProv.toggleAdvisorOnline(),
-              ),
-            ],
+                const SizedBox(width: 4),
+                Switch(
+                  value: sessionProv.isAdvisorOnline,
+                  activeColor: const Color(0xFF4ADE80),
+                  onChanged: (_) => sessionProv.toggleAdvisorOnline(),
+                ),
+              ],
+            ),
           ),
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.accentGold,
-        backgroundColor: AppColors.bgDarkCard,
+        color: AppColors.primary,
+        backgroundColor: Colors.white,
         onRefresh: () => _loadDashboardData(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -278,32 +293,32 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
               // Incoming Call / Chat Request Section (Notification Banner)
               _buildIncomingRequestsSection(context, sessionProv),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               // Overview Metrics Grid
               const Text(
                 "Earnings & Metrics Overview",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
               ),
               const SizedBox(height: 10),
               _buildMetricsGrid(sessionProv),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
               // Quick Actions Section
               const Text(
                 "Advisor Quick Tools",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
               ),
               const SizedBox(height: 10),
               _buildQuickToolsGrid(context, sessionProv),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
 
               // Recent Sessions History
               const Text(
                 "Recent Client Sessions",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
               ),
               const SizedBox(height: 10),
               _buildRecentSessionsList(),
@@ -312,6 +327,20 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         ),
       ),
     );
+  }
+
+  String _stripHtml(String raw) {
+    if (raw.isEmpty) return '';
+    return raw
+        .replaceAll(RegExp(r'<[^>]*>'), ' ')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   Widget _buildProfileHeaderCard(SessionProvider sessionProv, dynamic user) {
@@ -326,37 +355,38 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         ? _advisorProfile!['profileImage'].toString()
         : user?.profilePhoto?.toString();
     final photoUrl = (rawPhoto != null && rawPhoto.isNotEmpty) ? ApiEndpoints.resolveImageUrl(rawPhoto) : '';
-    final profileBio = (_advisorProfile?['briefDescription']?.toString().isNotEmpty == true)
+    final rawBio = (_advisorProfile?['briefDescription']?.toString().isNotEmpty == true)
         ? _advisorProfile!['briefDescription'].toString()
         : (_advisorProfile?['aboutMyServices']?.toString().isNotEmpty == true)
             ? _advisorProfile!['aboutMyServices'].toString()
             : (user?.userDescription != null && user.userDescription.isNotEmpty)
                 ? user.userDescription.toString()
                 : "";
+    final profileBio = _stripHtml(rawBio);
     final isVerified = _advisorProfile?['emailVerified'] == true ||
         _advisorProfile?['profileStatus']?.toString().toLowerCase() == 'approved';
     final ratingLabel = _rating > 0 ? "${_rating.toStringAsFixed(1)} ★" : "No ratings yet";
     final reviewsSuffix = _totalReviews > 0 ? " ($_totalReviews)" : "";
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
-          BoxShadow(color: AppColors.accentGold.withOpacity(0.2), blurRadius: 10, spreadRadius: 1),
+          BoxShadow(color: AppColors.primary.withOpacity(0.18), blurRadius: 12, offset: const Offset(0, 4)),
         ],
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 30,
-            backgroundColor: AppColors.bgDarkCard,
+            backgroundColor: Colors.white.withOpacity(0.14),
             backgroundImage: photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
             child: photoUrl.isEmpty
                 ? Text(
                     initial,
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.accentGold),
+                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.accentGold),
                   )
                 : null,
           ),
@@ -381,22 +411,22 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
                   ],
                 ),
                 if (profileBio.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     profileBio,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textPrimaryDark),
+                    style: const TextStyle(fontSize: 12.5, color: Color(0xFFE2E8F0), height: 1.35),
                   ),
                 ],
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.bgDark,
-                        borderRadius: BorderRadius.circular(10),
+                        color: Colors.white.withOpacity(0.14),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
@@ -427,18 +457,25 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.bgDarkCard,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderDark),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+          ],
         ),
         child: Row(
-          children: const [
-            Icon(Icons.notifications_active_outlined, color: AppColors.accentGold),
-            SizedBox(width: 12),
-            Expanded(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: const BoxDecoration(color: Color(0xFFF3E8FF), shape: BoxShape.circle),
+              child: const Icon(Icons.notifications_active_outlined, color: AppColors.primary, size: 18),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
               child: Text(
                 "Waiting for incoming user chat & call requests...",
-                style: TextStyle(fontSize: 12, color: AppColors.textPrimaryDark),
+                style: TextStyle(fontSize: 13, color: Color(0xFF475569), fontWeight: FontWeight.w500),
               ),
             ),
           ],
@@ -453,11 +490,11 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.bgDarkCard,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.onlineGreen, width: 1.5),
+            border: Border.all(color: const Color(0xFF16A34A), width: 1.5),
             boxShadow: [
-              BoxShadow(color: AppColors.onlineGreen.withOpacity(0.2), blurRadius: 8),
+              BoxShadow(color: const Color(0xFF16A34A).withOpacity(0.12), blurRadius: 10, offset: const Offset(0, 3)),
             ],
           ),
           child: Column(
@@ -466,11 +503,11 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
               Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: AppColors.onlineGreen,
-                    radius: 16,
+                    backgroundColor: const Color(0xFFDCFCE7),
+                    radius: 18,
                     child: Icon(
                       isCall ? Icons.phone_in_talk_rounded : Icons.chat_rounded,
-                      color: Colors.black,
+                      color: const Color(0xFF16A34A),
                       size: 18,
                     ),
                   ),
@@ -481,18 +518,18 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
                       children: [
                         Text(
                           "INCOMING ${isCall ? 'CALL' : 'CHAT'} REQUEST",
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.onlineGreen),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF16A34A)),
                         ),
                         Text(
                           req.clientName,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                         ),
                       ],
                     ),
                   ),
                   Text(
                     "\$${req.ratePerMinute}/min",
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.accentGold),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
                   ),
                 ],
               ),
@@ -555,49 +592,75 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         : "—";
     final ratingStr = _rating > 0 ? "${_rating.toStringAsFixed(1)} ★" : "—";
 
-    return GridView.count(
-      crossAxisCount: 2,
-      crossAxisSpacing: 10,
-      mainAxisSpacing: 10,
-      childAspectRatio: 1.6,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    return Column(
       children: [
-        _buildMetricCard(
-          "Today Earnings",
-          _isLoadingStats ? "..." : "\$${sessionProv.totalEarningsToday.toStringAsFixed(2)}",
-          Icons.account_balance_wallet_rounded,
-          AppColors.onlineGreen,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildMetricCard(
+                  "Today Earnings",
+                  _isLoadingStats ? "..." : "\$${sessionProv.totalEarningsToday.toStringAsFixed(2)}",
+                  Icons.account_balance_wallet_rounded,
+                  const Color(0xFF16A34A),
+                  const Color(0xFFDCFCE7),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildMetricCard(
+                  "Readings Done",
+                  _isLoadingStats ? "..." : "${sessionProv.completedSessionsToday}",
+                  Icons.auto_stories_rounded,
+                  const Color(0xFFD97706),
+                  const Color(0xFFFEF3C7),
+                ),
+              ),
+            ],
+          ),
         ),
-        _buildMetricCard(
-          "Readings Done",
-          _isLoadingStats ? "..." : "${sessionProv.completedSessionsToday}",
-          Icons.auto_stories_rounded,
-          AppColors.accentGold,
-        ),
-        _buildMetricCard(
-          "Rating",
-          _isLoadingStats ? "..." : ratingStr,
-          Icons.star_rounded,
-          AppColors.accentCyan,
-        ),
-        _buildMetricCard(
-          "Response Rate",
-          _isLoadingStats ? "..." : responseRateStr,
-          Icons.bolt_rounded,
-          AppColors.primaryLight,
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _buildMetricCard(
+                  "Rating",
+                  _isLoadingStats ? "..." : ratingStr,
+                  Icons.star_rounded,
+                  const Color(0xFF0284C7),
+                  const Color(0xFFE0F2FE),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildMetricCard(
+                  "Response Rate",
+                  _isLoadingStats ? "..." : responseRateStr,
+                  Icons.bolt_rounded,
+                  AppColors.primary,
+                  const Color(0xFFF3E8FF),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildMetricCard(String label, String value, IconData icon, Color color) {
+  Widget _buildMetricCard(String label, String value, IconData icon, Color color, Color bgTint) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.bgDarkCard,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderDark),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,15 +668,23 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: color, size: 20),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(color: bgTint, borderRadius: BorderRadius.circular(8)),
+                child: Icon(icon, color: color, size: 17),
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textPrimaryDark), overflow: TextOverflow.ellipsis),
+                child: Text(
+                  label,
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
+          const SizedBox(height: 10),
+          Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
         ],
       ),
     );
@@ -622,62 +693,121 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
   Widget _buildQuickToolsGrid(BuildContext context, SessionProvider sessionProv) {
     return Column(
       children: [
-        ListTile(
-          tileColor: AppColors.bgDarkCard,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          leading: const Icon(Icons.mail_rounded, color: AppColors.accentGold),
-          title: Row(
-            children: [
-              const Flexible(
-                child: Text("Text Reading Requests", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-              ),
-              if (_pendingTextReadings > 0) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFB45309),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    "$_pendingTextReadings",
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          subtitle: const Text("Manage pending customer text questions, clarifications & replies", style: TextStyle(color: AppColors.textPrimaryDark, fontSize: 11)),
-          trailing: ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFB45309)), // Amber-700
-            child: const Text("View Requests", style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdvisorTextReadingsScreen()),
-              ).then((_) => _loadDashboardData(silent: true));
-            },
-          ),
+        _buildQuickToolCard(
+          icon: Icons.mail_rounded,
+          iconColor: const Color(0xFFB45309),
+          iconBg: const Color(0xFFFEF3C7),
+          title: "Text Reading Requests",
+          badgeCount: _pendingTextReadings,
+          subtitle: "Manage pending customer text questions, clarifications & replies",
+          buttonLabel: "View Requests",
+          buttonColor: const Color(0xFFB45309),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdvisorTextReadingsScreen()),
+            ).then((_) => _loadDashboardData(silent: true));
+          },
         ),
         const SizedBox(height: 10),
-        ListTile(
-          tileColor: AppColors.bgDarkCard,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          leading: const Icon(Icons.diamond_rounded, color: AppColors.accentGold),
-          title: const Text("Premium / Luxe Requests", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
-          subtitle: const Text("Accept and manage high-value platinum customer service orders", style: TextStyle(color: AppColors.textPrimaryDark, fontSize: 11)),
-          trailing: ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2E7D32)), // Green-800
-            child: const Text("View Orders", style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()),
-              ).then((_) => _loadDashboardData(silent: true));
-            },
-          ),
+        _buildQuickToolCard(
+          icon: Icons.diamond_rounded,
+          iconColor: const Color(0xFF2E7D32),
+          iconBg: const Color(0xFFDCFCE7),
+          title: "Premium / Luxe Requests",
+          subtitle: "Accept and manage high-value platinum customer service orders",
+          buttonLabel: "View Orders",
+          buttonColor: const Color(0xFF2E7D32),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()),
+            ).then((_) => _loadDashboardData(silent: true));
+          },
         ),
       ],
+    );
+  }
+
+  Widget _buildQuickToolCard({
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String title,
+    int badgeCount = 0,
+    required String subtitle,
+    required String buttonLabel,
+    required Color buttonColor,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        title,
+                        style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
+                    ),
+                    if (badgeCount > 0) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: buttonColor,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          "$badgeCount",
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5, height: 1.3),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: buttonColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: onPressed,
+            child: Text(buttonLabel, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -719,7 +849,7 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
     if (_isLoadingStats) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: CircularProgressIndicator(color: AppColors.accentGold)),
+        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
 
@@ -728,17 +858,17 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: AppColors.bgDarkCard,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderDark),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
         ),
         child: Column(
           children: const [
-            Icon(Icons.history_edu_rounded, color: AppColors.textSecondaryDark, size: 36),
+            Icon(Icons.history_edu_rounded, color: Color(0xFF94A3B8), size: 36),
             SizedBox(height: 8),
-            Text("No Client Sessions Yet", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+            Text("No Client Sessions Yet", style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14)),
             SizedBox(height: 4),
-            Text("Completed readings will be recorded here automatically.", style: TextStyle(color: AppColors.textSecondaryDark, fontSize: 11)),
+            Text("Completed readings will be recorded here automatically.", style: TextStyle(color: Color(0xFF64748B), fontSize: 12)),
           ],
         ),
       );
@@ -757,28 +887,31 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
 
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.bgDarkCard,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.borderDark),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6, offset: const Offset(0, 2)),
+            ],
           ),
           child: Row(
             children: [
               const CircleAvatar(
-                backgroundColor: AppColors.bgDark,
+                backgroundColor: Color(0xFFF3E8FF),
                 radius: 18,
-                child: Icon(Icons.person_outline_rounded, color: AppColors.accentGold, size: 20),
+                child: Icon(Icons.person_outline_rounded, color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(clientName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white)),
+                    Text(clientName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A))),
                     Text(
                       "$typeLabel • $durationLabel${status.isNotEmpty ? ' • $status' : ''}",
-                      style: const TextStyle(fontSize: 11, color: AppColors.textPrimaryDark),
+                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -787,9 +920,9 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text("\$${amount.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.onlineGreen)),
+                  Text("\$${amount.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF16A34A))),
                   if (dateStr.isNotEmpty)
-                    Text(dateStr, style: const TextStyle(fontSize: 10, color: AppColors.textPrimaryDark)),
+                    Text(dateStr, style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
                 ],
               ),
             ],
