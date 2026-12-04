@@ -17,6 +17,7 @@ import 'live_session_screen.dart';
 import 'video_call_screen.dart';
 import 'voice_call_screen.dart';
 import 'customer_text_reading_screen.dart';
+import '../shared/notification_bell_button.dart';
 import '../../core/services/audio_service.dart';
 
 class AdvisorDetailScreen extends StatefulWidget {
@@ -784,6 +785,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(a.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         actions: [
+          const NotificationBellButton(),
           IconButton(
             icon: Icon(
               _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,

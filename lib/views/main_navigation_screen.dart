@@ -16,6 +16,7 @@ import 'menu_pages/wallet_screen.dart';
 import 'advisors/premium_services_browse_screen.dart';
 import 'advisors/advisor_premium_requests_screen.dart';
 import 'shared/app_logo.dart';
+import 'shared/notification_bell_button.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({Key? key}) : super(key: key);
@@ -129,6 +130,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         title: const AppLogo(iconSize: 22, fontSize: 18),
         actions: [
           if (!isLoggedIn) ...[
+            const NotificationBellButton(),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
               child: ElevatedButton.icon(
@@ -180,32 +182,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             const SizedBox(width: 4),
 
             // Notification Bell
-            Stack(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.notifications_none_rounded, color: Colors.white),
-                  onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
-                  },
-                ),
-                if (userProv.unreadNotificationsCount > 0)
-                  Positioned(
-                    right: 8,
-                    top: 8,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: AppColors.errorRed,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        "${userProv.unreadNotificationsCount}",
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            const NotificationBellButton(),
             const SizedBox(width: 4),
           ],
         ],

@@ -9,6 +9,7 @@ import '../../providers/user_provider.dart';
 import '../../providers/navigation_provider.dart';
 import '../main_navigation_screen.dart';
 import '../shared/loading_indicator.dart';
+import '../shared/notification_bell_button.dart';
 import 'edit_profile_screen.dart';
 import 'billing_address_screen.dart';
 import 'notifications_screen.dart';
@@ -86,6 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(isAdvisor ? "Advisor Profile" : "User Profile", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         actions: [
+          const NotificationBellButton(),
           IconButton(
             icon: const Icon(Icons.edit_note_rounded, color: Colors.white),
             onPressed: () {

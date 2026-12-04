@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../models/premium_service_model.dart';
 import '../../services/premium_service.dart';
+import '../shared/notification_bell_button.dart';
 import 'advisor_premium_order_detail_screen.dart';
 
 class AdvisorPremiumRequestsScreen extends StatefulWidget {
@@ -274,6 +275,7 @@ class _AdvisorPremiumRequestsScreenState extends State<AdvisorPremiumRequestsScr
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
+          const NotificationBellButton(),
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.accentGold),
             onPressed: _loadRequests,

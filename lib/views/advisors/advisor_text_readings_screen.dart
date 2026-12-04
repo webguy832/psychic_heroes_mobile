@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/text_reading_model.dart';
 import '../../services/text_reading_service.dart';
+import '../shared/notification_bell_button.dart';
 import 'advisor_text_reading_reply_screen.dart';
 
 class AdvisorTextReadingsScreen extends StatefulWidget {
@@ -91,6 +92,9 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
           "Text Reading Requests",
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Colors.white),
         ),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: Column(
         children: [

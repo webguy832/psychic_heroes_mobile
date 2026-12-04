@@ -6,6 +6,7 @@ import '../../models/premium_service_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/premium_service.dart';
 import '../menu_pages/customer_premium_requests_screen.dart';
+import '../shared/notification_bell_button.dart';
 import 'customer_premium_order_screen.dart';
 
 class PremiumServicesBrowseScreen extends StatefulWidget {
@@ -131,6 +132,7 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
           ],
         ),
         actions: [
+          const NotificationBellButton(),
           if (isLoggedIn)
             TextButton.icon(
               style: TextButton.styleFrom(

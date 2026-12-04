@@ -12,6 +12,7 @@ import '../../providers/user_provider.dart';
 import '../../services/text_reading_service.dart';
 import '../menu_pages/add_funds_screen.dart';
 import '../menu_pages/reading_history_screen.dart';
+import '../shared/notification_bell_button.dart';
 
 class CustomerTextReadingScreen extends StatefulWidget {
   final AdvisorDto advisor;
@@ -566,6 +567,9 @@ class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
           "Text Reading • ${widget.advisor.name}",
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17),
         ),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
