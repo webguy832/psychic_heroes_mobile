@@ -39,19 +39,19 @@ class ApiClient {
     return parsed;
   }
 
-  static Future<dynamic> get(String endpoint, {bool requiresAuth = true, Map<String, String>? queryParams}) async {
+  static Future<dynamic> get(String endpoint, {bool requiresAuth = true, bool logoutOn401 = true, Map<String, String>? queryParams}) async {
     try {
       final uri = _buildUri(endpoint, queryParams);
       final headers = await _getHeaders(requiresAuth: requiresAuth);
       final response = await http.get(uri, headers: headers);
-      return await _processResponse(response);
+      return await _processResponse(response, requiresAuth: requiresAuth, logoutOn401: logoutOn401);
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException("Network connection error: ${e.toString()}");
     }
   }
 
-  static Future<dynamic> post(String endpoint, {dynamic body, bool requiresAuth = true, Map<String, String>? queryParams}) async {
+  static Future<dynamic> post(String endpoint, {dynamic body, bool requiresAuth = true, bool logoutOn401 = true, Map<String, String>? queryParams}) async {
     try {
       final uri = _buildUri(endpoint, queryParams);
       final headers = await _getHeaders(requiresAuth: requiresAuth);
@@ -60,14 +60,14 @@ class ApiClient {
         headers: headers,
         body: body != null ? jsonEncode(body) : null,
       );
-      return await _processResponse(response);
+      return await _processResponse(response, requiresAuth: requiresAuth, logoutOn401: logoutOn401);
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException("Network connection error: ${e.toString()}");
     }
   }
 
-  static Future<dynamic> put(String endpoint, {dynamic body, bool requiresAuth = true}) async {
+  static Future<dynamic> put(String endpoint, {dynamic body, bool requiresAuth = true, bool logoutOn401 = true}) async {
     try {
       final uri = _buildUri(endpoint);
       final headers = await _getHeaders(requiresAuth: requiresAuth);
@@ -76,19 +76,19 @@ class ApiClient {
         headers: headers,
         body: body != null ? jsonEncode(body) : null,
       );
-      return await _processResponse(response);
+      return await _processResponse(response, requiresAuth: requiresAuth, logoutOn401: logoutOn401);
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException("Network connection error: ${e.toString()}");
     }
   }
 
-  static Future<dynamic> delete(String endpoint, {bool requiresAuth = true}) async {
+  static Future<dynamic> delete(String endpoint, {bool requiresAuth = true, bool logoutOn401 = true}) async {
     try {
       final uri = _buildUri(endpoint);
       final headers = await _getHeaders(requiresAuth: requiresAuth);
       final response = await http.delete(uri, headers: headers);
-      return await _processResponse(response);
+      return await _processResponse(response, requiresAuth: requiresAuth, logoutOn401: logoutOn401);
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException("Network connection error: ${e.toString()}");
@@ -125,14 +125,18 @@ class ApiClient {
       ));
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
-      return await _processResponse(response);
+      return await _processResponse(response, requiresAuth: requiresAuth);
     } catch (e) {
       if (e is ApiException) rethrow;
       throw ApiException("Upload error: ${e.toString()}");
     }
   }
 
-  static Future<dynamic> _processResponse(http.Response response) async {
+  static Future<dynamic> _processResponse(
+    http.Response response, {
+    bool requiresAuth = true,
+    bool logoutOn401 = true,
+  }) async {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return null;
       try {
@@ -141,9 +145,11 @@ class ApiClient {
         throw ApiException("Failed to parse server response: ${e.toString()}", statusCode: response.statusCode);
       }
     } else if (response.statusCode == 401) {
-      // Auto-clear session and notify app (matching Angular shared.interceptor)
-      await StorageService.clearSession();
-      onUnauthorized?.call();
+      if (requiresAuth && logoutOn401) {
+        // Auto-clear session and notify app only for authenticated requests
+        await StorageService.clearSession();
+        onUnauthorized?.call();
+      }
 
       String errorMessage = "Your session has expired. Please sign in again.";
       try {

@@ -93,6 +93,7 @@ class ChatService {
       final response = await ApiClient.post(
         endpoint,
         requiresAuth: true,
+        logoutOn401: false,
       );
       if (response is Map) {
         final bool ok = response['status'] == 'success' ||
@@ -266,6 +267,7 @@ class ChatService {
       final response = await ApiClient.post(
         endpoint,
         requiresAuth: true,
+        logoutOn401: false,
       );
       if (response is List) {
         return response.cast<Map<String, dynamic>>();

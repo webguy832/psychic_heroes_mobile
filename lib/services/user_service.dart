@@ -222,7 +222,7 @@ class UserService {
 
     if (isAdvisor) {
       try {
-        final response = await ApiClient.get(ApiEndpoints.advisorNotifications);
+        final response = await ApiClient.get(ApiEndpoints.advisorNotifications, logoutOn401: false);
         final list = (response is List)
             ? response
             : (response is Map && response['data'] is List ? response['data'] : null);
@@ -230,10 +230,11 @@ class UserService {
           return list.map((item) => NotificationDto.fromJson(item as Map<String, dynamic>)).toList();
         }
       } catch (_) {}
+      return [];
     }
 
     try {
-      final response = await ApiClient.get(ApiEndpoints.userNotifications);
+      final response = await ApiClient.get(ApiEndpoints.userNotifications, logoutOn401: false);
       final list = (response is List)
           ? response
           : (response is Map && response['data'] is List ? response['data'] : null);
@@ -242,16 +243,6 @@ class UserService {
       }
       return [];
     } catch (_) {
-      // Fallback to advisor notifications if customer endpoint returns 403 or error
-      try {
-        final response = await ApiClient.get(ApiEndpoints.advisorNotifications);
-        final list = (response is List)
-            ? response
-            : (response is Map && response['data'] is List ? response['data'] : null);
-        if (list != null) {
-          return list.map((item) => NotificationDto.fromJson(item as Map<String, dynamic>)).toList();
-        }
-      } catch (_) {}
       return [];
     }
   }

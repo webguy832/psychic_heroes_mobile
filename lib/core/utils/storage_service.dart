@@ -63,7 +63,7 @@ class StorageService {
   static bool isTokenExpired(String? token) {
     if (token == null || token.trim().isEmpty) return true;
     final payload = decodeTokenPayload(token);
-    if (payload == null) return true;
+    if (payload == null) return false;
 
     final exp = payload['exp'];
     if (exp == null) return false;
@@ -72,7 +72,7 @@ class StorageService {
     if (expSeconds == null) return false;
 
     final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    return nowSeconds >= expSeconds;
+    return nowSeconds >= (expSeconds + 30);
   }
 
   static Future<void> saveToken(String token) async {
