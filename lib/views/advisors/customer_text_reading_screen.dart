@@ -697,6 +697,18 @@ class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
                                             initialDate: _selectedDob ?? DateTime(now.year - 25, 1, 1),
                                             firstDate: DateTime(1900),
                                             lastDate: now,
+                                            builder: (context, child) {
+                                              return Theme(
+                                                data: Theme.of(context).copyWith(
+                                                  colorScheme: const ColorScheme.light(
+                                                    primary: AppColors.primary,
+                                                    onPrimary: Colors.white,
+                                                    onSurface: Color(0xFF0F172A),
+                                                  ),
+                                                ),
+                                                child: child!,
+                                              );
+                                            },
                                           );
                                           if (picked != null) setState(() => _selectedDob = picked);
                                         },
@@ -913,10 +925,14 @@ class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
           Radio<String>(
             value: value,
             groupValue: _selectedGender,
-            activeColor: const Color(0xFF2563EB),
+            activeColor: AppColors.primary,
+            fillColor: WidgetStateProperty.resolveWith<Color>((states) {
+              if (states.contains(WidgetState.selected)) return AppColors.primary;
+              return const Color(0xFF64748B);
+            }),
             onChanged: _isExistingResponse ? null : (v) => setState(() => _selectedGender = v ?? value),
           ),
-          Text(label, style: const TextStyle(color: Color(0xFF334155), fontSize: 13.5)),
+          Text(label, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13.5, fontWeight: FontWeight.w500)),
         ],
       ),
     );
