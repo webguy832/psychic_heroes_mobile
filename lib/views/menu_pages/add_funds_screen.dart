@@ -27,9 +27,6 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
   List<PackageDto> _packages = [];
   PackageDto? _selectedPackage;
   String _selectedPaymentMethod = 'credit';
-  final TextEditingController _couponController = TextEditingController();
-  String? _couponStatus; // 'checking', 'valid', 'invalid'
-  String? _couponFeedback;
   bool _isLoadingInitial = true;
 
   // Step 2 Form & Controllers
@@ -71,7 +68,6 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
 
   @override
   void dispose() {
-    _couponController.dispose();
     _firstNameController.dispose();
     _lastNameController.dispose();
     _dobController.dispose();
@@ -175,29 +171,6 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
         setState(() => _isLoadingInitial = false);
       }
     }
-  }
-
-  void _validateCoupon() async {
-    final code = _couponController.text.trim();
-    if (code.isEmpty) return;
-
-    setState(() {
-      _couponStatus = 'checking';
-      _couponFeedback = null;
-    });
-
-    final valid = await _paymentService.validateCoupon(code);
-    if (!mounted) return;
-
-    setState(() {
-      if (valid) {
-        _couponStatus = 'valid';
-        _couponFeedback = 'Coupon applied successfully!';
-      } else {
-        _couponStatus = 'invalid';
-        _couponFeedback = 'Invalid coupon code. Please try another.';
-      }
-    });
   }
 
   void _goToStep2() {
@@ -310,39 +283,49 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
         billingMap,
       );
 
-      // Confirm payment transaction
-      final txnId = clientSecret ?? 'txn_${DateTime.now().millisecondsSinceEpoch}';
-      final confirmed = await _paymentService.confirmPayment(txnId);
+      final expiryParts = _cardExpiryController.text.trim().split('/');
+      final expMonth = int.tryParse(expiryParts[0]) ?? 1;
+      int expYear = int.tryParse(expiryParts.length > 1 ? expiryParts[1] : '30') ?? 30;
+      if (expYear < 100) expYear += 2000;
+
+      final paymentIntentId = await _paymentService.confirmStripeCardPayment(
+        clientSecret: clientSecret,
+        cardNumber: _cardNumberController.text,
+        expMonth: expMonth,
+        expYear: expYear,
+        cvc: _cardCvcController.text,
+        cardHolderName: _cardHolderController.text,
+        email: _existingBilling!.email ?? _emailController.text.trim(),
+        billingAddress: billingMap,
+      );
+
+      await _paymentService.confirmPayment(paymentIntentId);
 
       if (!mounted) return;
 
-      if (confirmed) {
-        final userProv = Provider.of<UserProvider>(context, listen: false);
-        _rechargedAmount = _selectedPackage!.amount;
-        _bonusAmount = _selectedPackage!.promoAmount;
+      final userProv = Provider.of<UserProvider>(context, listen: false);
+      _rechargedAmount = _selectedPackage!.amount;
+      _bonusAmount = _selectedPackage!.promoAmount;
 
-        // Update local wallet balance immediately
-        final newBal = userProv.userBalance + _rechargedAmount + _bonusAmount;
-        userProv.updateWalletBalance(newBal);
-        userProv.loadWalletData(); // Refresh full backend data
+      // Update local wallet balance immediately and refresh backend data
+      final newBal = userProv.userBalance + _rechargedAmount + _bonusAmount;
+      userProv.updateWalletBalance(newBal);
+      userProv.loadWalletData();
+      userProv.fetchUserProfile();
 
-        setState(() {
-          _isProcessingPayment = false;
-          _paymentSuccess = true;
-        });
-      } else {
-        setState(() {
-          _isProcessingPayment = false;
-          _paymentFailed = true;
-          _paymentErrorMessage = 'Payment verification failed. Please check your card details and try again.';
-        });
-      }
+      setState(() {
+        _isProcessingPayment = false;
+        _paymentSuccess = true;
+      });
     } catch (e) {
       if (!mounted) return;
+      final cleanMsg = e.toString().replaceFirst('Exception: ', '').trim();
       setState(() {
         _isProcessingPayment = false;
         _paymentFailed = true;
-        _paymentErrorMessage = 'An unexpected error occurred while processing payment. Please try again.';
+        _paymentErrorMessage = cleanMsg.isNotEmpty
+            ? cleanMsg
+            : 'An unexpected error occurred while processing payment. Please try again.';
       });
     }
   }
@@ -740,80 +723,6 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
                 ),
               );
             },
-          ),
-
-        const SizedBox(height: 20),
-
-        // Promo / Coupon Input
-        const Text(
-          'Promo / Coupon Code (Optional)',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF334155),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _couponController,
-                decoration: InputDecoration(
-                  hintText: 'Enter promo code (e.g. MAGIC10)',
-                  hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                  prefixIcon: const Icon(Icons.local_offer_outlined, color: Color(0xFF64748B), size: 18),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFF4E7E2A)),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            ElevatedButton(
-              onPressed: _couponStatus == 'checking' ? null : _validateCoupon,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F172A),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                elevation: 0,
-              ),
-              child: _couponStatus == 'checking'
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                    )
-                  : const Text(
-                      'Apply',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-            ),
-          ],
-        ),
-        if (_couponFeedback != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              _couponFeedback!,
-              style: TextStyle(
-                color: _couponStatus == 'valid' ? const Color(0xFF16A34A) : const Color(0xFFEF4444),
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
           ),
 
         const SizedBox(height: 28),

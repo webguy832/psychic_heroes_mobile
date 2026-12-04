@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import '../core/constants/api_endpoints.dart';
 import '../core/network/api_client.dart';
 import '../models/package_model.dart';
@@ -98,27 +100,104 @@ class PaymentService {
     return code.toLowerCase() == "magic10" || code.toLowerCase() == "welcome20";
   }
 
-  Future<String?> createPaymentIntent(double amount, Map<String, dynamic> billingAddress) async {
-    try {
-      final response = await ApiClient.post(
-        ApiEndpoints.createPaymentIntent,
-        body: {
-          'amount': amount,
-          'billingAddress': billingAddress,
-        },
-      );
-      if (response is Map && response.containsKey('clientSecret')) {
-        return response['clientSecret']?.toString();
-      }
-    } catch (_) {}
-    return "pi_demo_secret_${DateTime.now().millisecondsSinceEpoch}";
+  static const String _stripePublishableKey =
+      'pk_test_51Ssi6QLS6GadYP7Bk5d7IM76ErKe0D6tsfFAc8ieDhNwiMjm2vcR6A2xEgcFReZOvpN4tbIpwgAH5wwpt3ZOEBhJ00WiKUNiML';
+
+  Future<String> createPaymentIntent(double amount, Map<String, dynamic> billingAddress) async {
+    final response = await ApiClient.post(
+      ApiEndpoints.createPaymentIntent,
+      body: {
+        'amount': amount,
+        'billingAddress': billingAddress,
+      },
+    );
+    if (response is Map && response['clientSecret'] != null && response['clientSecret'].toString().isNotEmpty) {
+      return response['clientSecret'].toString();
+    }
+    throw Exception(
+      (response is Map ? (response['message'] ?? response['error']) : null)?.toString() ??
+          'Unable to initialize payment. Please try again.',
+    );
+  }
+
+  Future<String> confirmStripeCardPayment({
+    required String clientSecret,
+    required String cardNumber,
+    required int expMonth,
+    required int expYear,
+    required String cvc,
+    required String cardHolderName,
+    required String email,
+    required Map<String, dynamic> billingAddress,
+  }) async {
+    final paymentIntentId = clientSecret.split('_secret_').first;
+    final headers = {
+      'Authorization': 'Bearer $_stripePublishableKey',
+      'Content-Type': 'application/x-www-form-urlencoded',
+    };
+
+    // 1. Create Stripe PaymentMethod
+    final pmBody = <String, String>{
+      'type': 'card',
+      'card[number]': cardNumber.replaceAll(RegExp(r'\s+'), ''),
+      'card[exp_month]': expMonth.toString(),
+      'card[exp_year]': expYear.toString(),
+      'card[cvc]': cvc.trim(),
+      if (cardHolderName.trim().isNotEmpty) 'billing_details[name]': cardHolderName.trim(),
+      if (email.trim().isNotEmpty) 'billing_details[email]': email.trim(),
+      if ((billingAddress['address1'] ?? '').toString().isNotEmpty)
+        'billing_details[address][line1]': billingAddress['address1'].toString(),
+      if ((billingAddress['city'] ?? '').toString().isNotEmpty)
+        'billing_details[address][city]': billingAddress['city'].toString(),
+      if ((billingAddress['postalCode'] ?? '').toString().isNotEmpty)
+        'billing_details[address][postal_code]': billingAddress['postalCode'].toString(),
+      'billing_details[address][country]': (billingAddress['countryCode'] ?? 'US').toString(),
+    };
+
+    final pmRes = await http.post(
+      Uri.parse('https://api.stripe.com/v1/payment_methods'),
+      headers: headers,
+      body: pmBody,
+    );
+    final pmJson = jsonDecode(pmRes.body) as Map<String, dynamic>;
+    if (pmRes.statusCode >= 400 || pmJson['error'] != null) {
+      final errMsg = (pmJson['error'] is Map ? pmJson['error']['message'] : null)?.toString();
+      throw Exception(errMsg ?? 'Card validation failed.');
+    }
+    final paymentMethodId = pmJson['id']?.toString();
+    if (paymentMethodId == null || paymentMethodId.isEmpty) {
+      throw Exception('Failed to create payment method.');
+    }
+
+    // 2. Confirm PaymentIntent with Stripe
+    final confirmRes = await http.post(
+      Uri.parse('https://api.stripe.com/v1/payment_intents/$paymentIntentId/confirm'),
+      headers: headers,
+      body: {
+        'payment_method': paymentMethodId,
+        'client_secret': clientSecret,
+      },
+    );
+    final confirmJson = jsonDecode(confirmRes.body) as Map<String, dynamic>;
+    if (confirmRes.statusCode >= 400 || confirmJson['error'] != null) {
+      final errMsg = (confirmJson['error'] is Map ? confirmJson['error']['message'] : null)?.toString();
+      throw Exception(errMsg ?? 'Payment confirmation failed.');
+    }
+
+    final status = confirmJson['status']?.toString() ?? '';
+    if (status != 'succeeded' && status != 'requires_capture') {
+      throw Exception('Payment could not be completed (status: $status).');
+    }
+
+    return paymentIntentId;
   }
 
   Future<bool> confirmPayment(String transactionId) async {
     try {
       final response = await ApiClient.post(ApiEndpoints.confirmPayment, body: transactionId);
       return response != null;
-    } catch (_) {}
-    return true;
+    } catch (_) {
+      return false;
+    }
   }
 }

@@ -778,12 +778,16 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgLight,
       appBar: AppBar(
-        title: Text(a.name),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(a.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: Icon(
               _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: _isFavorite ? Colors.red : AppColors.textPrimaryLight,
+              color: _isFavorite ? Colors.redAccent : Colors.white,
             ),
             onPressed: () {
               setState(() => _isFavorite = !_isFavorite);
@@ -919,23 +923,26 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                               const SizedBox(height: 8),
 
                               // Stars & Rating (Synchronized with Reviews API as in Angular)
-                              Row(
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 6,
+                                runSpacing: 4,
                                 children: [
                                   Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: List.generate(
                                       5,
                                       (index) {
                                         if (index < _avgRating.floor()) {
-                                          return const Icon(Icons.star_rounded, color: AppColors.accentGoldDark, size: 18);
+                                          return const Icon(Icons.star_rounded, color: AppColors.accentGoldDark, size: 17);
                                         } else if (index < _avgRating && (_avgRating - _avgRating.floor()) >= 0.5) {
-                                          return const Icon(Icons.star_half_rounded, color: AppColors.accentGoldDark, size: 18);
+                                          return const Icon(Icons.star_half_rounded, color: AppColors.accentGoldDark, size: 17);
                                         } else {
-                                          return const Icon(Icons.star_outline_rounded, color: Colors.grey, size: 18);
+                                          return const Icon(Icons.star_outline_rounded, color: Colors.grey, size: 17);
                                         }
                                       },
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
                                     "${_avgRating.toStringAsFixed(1)} / 5.0 ($_totalReviewsCount reviews)",
                                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondaryLight),
@@ -1058,16 +1065,19 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                         ),
 
                         // Free Minutes Badge (Dynamic from API, exactly as in Web Angular)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2E7D32).withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF2E7D32)),
-                          ),
-                          child: Text(
-                            freeMinsText,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32)),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2E7D32).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0xFF2E7D32)),
+                            ),
+                            child: Text(
+                              freeMinsText,
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32)),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ],
