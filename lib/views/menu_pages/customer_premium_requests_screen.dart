@@ -245,7 +245,7 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
-        title: const Text("My Premium Orders", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+        title: const Text("My Luxe Orders", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -344,12 +344,12 @@ class _CustomerPremiumRequestsScreenState extends State<CustomerPremiumRequestsS
               ),
               const SizedBox(height: 16),
               Text(
-                _selectedFilter == 'All' ? "No premium orders found" : "No $_selectedFilter orders found",
+                _selectedFilter == 'All' ? "No luxe orders found" : "No $_selectedFilter orders found",
                 style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               const Text(
-                "Orders placed for custom platinum rituals and services appear here.",
+                "Orders placed for custom luxe rituals and services appear here.",
                 style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
                 textAlign: TextAlign.center,
               ),

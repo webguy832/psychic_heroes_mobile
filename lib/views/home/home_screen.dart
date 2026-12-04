@@ -1001,7 +1001,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   children: [
                     const Text(
-                      "Platinum Luxe Services",
+                      "Luxe Services",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,

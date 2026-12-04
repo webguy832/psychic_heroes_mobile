@@ -37,7 +37,7 @@ class AppDrawerMenu extends StatefulWidget {
 
 class _AppDrawerMenuState extends State<AppDrawerMenu> {
   final List<Map<String, String>> _webServicesMenu = const [
-    {'title': 'Premium Services', 'type': 'premium'},
+    {'title': 'Luxe Services', 'type': 'premium'},
     {'title': 'Psychic Reading', 'type': 'psychic'},
     {'title': 'Tarot Card Reading', 'type': 'tarot'},
     {'title': 'Astrology & Horoscope', 'type': 'horoscopes'},
@@ -277,7 +277,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         _buildServicesExpansionTile(context, nav, homeProv),
         _buildDrawerTile(
           icon: Icons.diamond_outlined,
-          title: "Platinum Luxe Services",
+          title: "Luxe Services",
           badgeText: "EXCLUSIVE",
           onTap: () {
             nav.setTab(1);
@@ -343,7 +343,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
       ),
       _buildDrawerTile(
         icon: Icons.diamond_outlined,
-        title: "Platinum Luxe Services",
+        title: "Luxe Services",
         badgeText: "EXCLUSIVE",
         onTap: () {
           Navigator.pop(context);
@@ -352,7 +352,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
       ),
       _buildDrawerTile(
         icon: Icons.receipt_long_rounded,
-        title: "My Premium Orders",
+        title: "My Luxe Orders",
         badgeText: "LUXE",
         onTap: () {
           Navigator.pop(context);
@@ -469,7 +469,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
       ),
       _buildDrawerTile(
         icon: Icons.diamond_rounded,
-        title: "Premium Requests",
+        title: "Luxe Requests",
         badgeText: "ORDERS",
         onTap: () {
           Navigator.pop(context);

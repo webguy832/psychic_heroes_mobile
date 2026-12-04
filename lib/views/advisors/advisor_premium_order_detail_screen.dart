@@ -178,7 +178,7 @@ class _AdvisorPremiumOrderDetailScreenState extends State<AdvisorPremiumOrderDet
     try {
       await _premiumService.markCompleted(widget.requestId);
       if (!mounted) return;
-      _showCompletionDialog("Order Completed", "The premium service order has been marked as completed.");
+      _showCompletionDialog("Order Completed", "The luxe service order has been marked as completed.");
       _loadDetails();
     } catch (e) {
       if (!mounted) return;
@@ -318,7 +318,7 @@ class _AdvisorPremiumOrderDetailScreenState extends State<AdvisorPremiumOrderDet
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
-        title: Text("Premium Order #${widget.requestId}", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+        title: Text("Luxe Order #${widget.requestId}", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),

@@ -714,8 +714,8 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
           icon: Icons.diamond_rounded,
           iconColor: const Color(0xFF2E7D32),
           iconBg: const Color(0xFFDCFCE7),
-          title: "Premium / Luxe Requests",
-          subtitle: "Accept and manage high-value platinum customer service orders",
+          title: "Luxe Requests",
+          subtitle: "Accept and manage high-value luxe customer service orders",
           buttonLabel: "View Orders",
           buttonColor: const Color(0xFF2E7D32),
           onPressed: () {

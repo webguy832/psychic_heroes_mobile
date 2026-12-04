@@ -127,7 +127,7 @@ class _AdvisorPremiumRequestsScreenState extends State<AdvisorPremiumRequestsScr
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Text("Mark as Completed", style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
         content: Text(
-          "Have you completed the premium service for ${request.customerDisplayName}?",
+          "Have you completed the luxe service for ${request.customerDisplayName}?",
           style: const TextStyle(color: Color(0xFF475569), fontSize: 13.5),
         ),
         actions: [
@@ -267,7 +267,7 @@ class _AdvisorPremiumRequestsScreenState extends State<AdvisorPremiumRequestsScr
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        title: const Text("Premium Requests", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+        title: const Text("Luxe Requests", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -354,12 +354,12 @@ class _AdvisorPremiumRequestsScreenState extends State<AdvisorPremiumRequestsScr
                 const Icon(Icons.workspace_premium_outlined, size: 56, color: Color(0xFF94A3B8)),
                 const SizedBox(height: 16),
                 Text(
-                  _selectedFilter == 'All' ? "No premium requests found" : "No $_selectedFilter requests found",
+                  _selectedFilter == 'All' ? "No luxe requests found" : "No $_selectedFilter requests found",
                   style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  "When customers purchase your platinum rituals or services, they will appear here.",
+                  "When customers purchase your luxe rituals or services, they will appear here.",
                   style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5),
                   textAlign: TextAlign.center,
                 ),

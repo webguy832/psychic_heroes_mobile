@@ -112,7 +112,7 @@ class _CustomerPremiumOrderScreenState extends State<CustomerPremiumOrderScreen>
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
-          "Confirm Premium Order",
+          "Confirm Luxe Order",
           style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
         ),
         content: Column(
@@ -120,7 +120,7 @@ class _CustomerPremiumOrderScreenState extends State<CustomerPremiumOrderScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Service: ${_service?.title ?? 'Platinum Service'}",
+              "Service: ${_service?.title ?? 'Luxe Service'}",
               style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
@@ -292,7 +292,7 @@ class _CustomerPremiumOrderScreenState extends State<CustomerPremiumOrderScreen>
             ),
             const SizedBox(height: 12),
             const Text(
-              "Your advisor has been notified and will review your request. You can track progress and send queries in My Premium Orders.",
+              "Your advisor has been notified and will review your request. You can track progress and send queries in My Luxe Orders.",
               style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
             ),
           ],
@@ -337,7 +337,7 @@ class _CustomerPremiumOrderScreenState extends State<CustomerPremiumOrderScreen>
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         elevation: 0,
-        title: const Text("Platinum Luxe Service", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+        title: const Text("Luxe Service", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -443,7 +443,7 @@ class _CustomerPremiumOrderScreenState extends State<CustomerPremiumOrderScreen>
                       ),
                       const SizedBox(height: 3),
                       const Text(
-                        "Verified Platinum Spiritual Master",
+                        "Verified Luxe Spiritual Master",
                         style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
                       ),
                     ],

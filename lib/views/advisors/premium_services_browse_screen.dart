@@ -59,7 +59,7 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = "Failed to load premium services";
+          _errorMessage = "Failed to load luxe services";
           _isLoading = false;
         });
       }
@@ -125,7 +125,7 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
             Icon(Icons.diamond_rounded, color: AppColors.accentGold, size: 20),
             SizedBox(width: 8),
             Text(
-              "Platinum Luxe Services",
+              "Luxe Services",
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
             ),
           ],
@@ -187,14 +187,14 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
 
               const SizedBox(height: 24),
 
-              // Section Title: "Explore More Premium Services"
+              // Section Title: "Explore More Luxe Services"
               RichText(
                 textAlign: TextAlign.center,
                 text: const TextSpan(
                   style: TextStyle(fontSize: 22, color: Color(0xFF0F172A)),
                   children: [
                     TextSpan(text: "Explore More ", style: TextStyle(fontWeight: FontWeight.w600)),
-                    TextSpan(text: "Premium", style: TextStyle(fontWeight: FontWeight.w800)),
+                    TextSpan(text: "Luxe", style: TextStyle(fontWeight: FontWeight.w800)),
                     TextSpan(text: " Services", style: TextStyle(fontWeight: FontWeight.w600)),
                   ],
                 ),
