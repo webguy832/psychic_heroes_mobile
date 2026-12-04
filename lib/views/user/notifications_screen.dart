@@ -3,6 +3,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../models/notification_model.dart';
 import '../../providers/user_provider.dart';
+import '../advisors/advisor_premium_requests_screen.dart';
+import '../advisors/advisor_text_readings_screen.dart';
+import '../menu_pages/customer_premium_requests_screen.dart';
+import '../menu_pages/reading_history_screen.dart';
 import '../shared/app_footer_widget.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -100,17 +104,51 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  void _handleNotificationTap(NotificationDto n) {
+    if (!n.isRead && n.id > 0) {
+      _handleMarkRead(n);
+    }
+
+    final userProv = Provider.of<UserProvider>(context, listen: false);
+    final isAdvisor = userProv.isAdvisor;
+    final type = n.notificationType;
+    final text = '${n.title} ${n.message}'.toLowerCase();
+
+    final isTextReading = type == 2 || type == 13 || type == 8 || text.contains('text reading');
+    final isLuxe = type == 3 || type == 5 || type == 6 || type == 7 || text.contains('luxe') || text.contains('premium');
+
+    if (isTextReading) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => isAdvisor ? const AdvisorTextReadingsScreen() : const ReadingHistoryScreen(),
+        ),
+      );
+    } else if (isLuxe) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => isAdvisor ? const AdvisorPremiumRequestsScreen() : const CustomerPremiumRequestsScreen(),
+        ),
+      );
+    }
+  }
+
   IconData _getNotificationIcon(NotificationDto n) {
     final type = n.notificationType;
     final text = '${n.title} ${n.message}'.toLowerCase();
 
-    if (type == 1 || text.contains('chat')) {
+    if (type == 2 || type == 13 || type == 8 || text.contains('text reading')) {
+      return Icons.mail_outline_rounded;
+    } else if (type == 3 || type == 5 || type == 6 || type == 7 || text.contains('luxe') || text.contains('premium')) {
+      return Icons.diamond_outlined;
+    } else if (type == 14 || type == 15 || type == 4 || type == 11 || text.contains('chat')) {
       return Icons.chat_bubble_outline_rounded;
-    } else if (type == 2 || text.contains('voice') || text.contains('call')) {
+    } else if (type == 16 || text.contains('voice') || text.contains('call')) {
       return Icons.phone_in_talk_outlined;
-    } else if (type == 3 || text.contains('video')) {
+    } else if (type == 17 || text.contains('video')) {
       return Icons.videocam_outlined;
-    } else if (text.contains('wallet') || text.contains('payment') || text.contains('recharge') || text.contains('balance') || text.contains('fund')) {
+    } else if (type == 9 || text.contains('wallet') || text.contains('payment') || text.contains('recharge') || text.contains('balance') || text.contains('fund')) {
       return Icons.account_balance_wallet_outlined;
     } else if (text.contains('review') || text.contains('rating')) {
       return Icons.star_outline_rounded;
@@ -123,13 +161,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final type = n.notificationType;
     final text = '${n.title} ${n.message}'.toLowerCase();
 
-    if (type == 1 || text.contains('chat')) {
-      return const Color(0xFFEFF6FF); // blue
-    } else if (type == 2 || text.contains('voice') || text.contains('call')) {
-      return const Color(0xFFF0FDF4); // green
-    } else if (type == 3 || text.contains('video')) {
+    if (type == 2 || type == 13 || type == 8 || text.contains('text reading')) {
       return const Color(0xFFFAF5FF); // purple
-    } else if (text.contains('wallet') || text.contains('payment')) {
+    } else if (type == 3 || type == 5 || type == 6 || type == 7 || text.contains('luxe') || text.contains('premium')) {
+      return const Color(0xFFFEF3C7); // amber
+    } else if (type == 14 || type == 15 || text.contains('chat')) {
+      return const Color(0xFFEFF6FF); // blue
+    } else if (type == 16 || text.contains('voice') || text.contains('call')) {
+      return const Color(0xFFF0FDF4); // green
+    } else if (type == 17 || text.contains('video')) {
+      return const Color(0xFFFAF5FF); // purple
+    } else if (type == 9 || text.contains('wallet') || text.contains('payment')) {
       return const Color(0xFFFEF3C7); // amber
     }
     return const Color(0xFFF1F5F9);
@@ -140,13 +182,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final type = n.notificationType;
     final text = '${n.title} ${n.message}'.toLowerCase();
 
-    if (type == 1 || text.contains('chat')) {
+    if (type == 2 || type == 13 || type == 8 || text.contains('text reading')) {
+      return const Color(0xFF7E22CE); // purple
+    } else if (type == 3 || type == 5 || type == 6 || type == 7 || text.contains('luxe') || text.contains('premium')) {
+      return const Color(0xFFD97706); // amber
+    } else if (type == 14 || type == 15 || text.contains('chat')) {
       return const Color(0xFF2563EB); // blue
-    } else if (type == 2 || text.contains('voice') || text.contains('call')) {
+    } else if (type == 16 || text.contains('voice') || text.contains('call')) {
       return const Color(0xFF16A34A); // green
-    } else if (type == 3 || text.contains('video')) {
+    } else if (type == 17 || text.contains('video')) {
       return const Color(0xFF9333EA); // purple
-    } else if (text.contains('wallet') || text.contains('payment')) {
+    } else if (type == 9 || text.contains('wallet') || text.contains('payment')) {
       return const Color(0xFFD97706); // amber
     }
     return const Color(0xFF4F46E5);
@@ -429,8 +475,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     return Opacity(
       opacity: n.isRead ? 0.65 : 1.0,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      child: InkWell(
+        onTap: () => _handleNotificationTap(n),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -531,6 +580,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

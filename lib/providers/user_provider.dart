@@ -387,8 +387,17 @@ class UserProvider extends ChangeNotifier {
     if (messenger == null) return;
 
     final detail = notification.message;
-    final isPremium = detail.toLowerCase().contains('premium') || detail.toLowerCase().contains('luxe');
-    final isTextReading = detail.toLowerCase().contains('text reading');
+    final nType = notification.notificationType;
+    final isPremium = nType == 3 ||
+        nType == 5 ||
+        nType == 6 ||
+        nType == 7 ||
+        detail.toLowerCase().contains('premium') ||
+        detail.toLowerCase().contains('luxe');
+    final isTextReading = nType == 2 ||
+        nType == 13 ||
+        nType == 8 ||
+        detail.toLowerCase().contains('text reading');
 
     messenger.removeCurrentSnackBar();
     messenger.showSnackBar(
@@ -430,8 +439,8 @@ class UserProvider extends ChangeNotifier {
                 children: [
                   Text(
                     isPremium
-                        ? "Platinum / Luxe Update"
-                        : (isTextReading ? "Text Reading Update" : "New Notification"),
+                        ? "Luxe Service Update"
+                        : (isTextReading ? "Text Reading Request" : "New Notification"),
                     style: TextStyle(
                       color: isPremium ? AppColors.accentGold : AppColors.onlineGreen,
                       fontWeight: FontWeight.bold,

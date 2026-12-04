@@ -506,6 +506,7 @@ class SessionProvider extends ChangeNotifier {
 
   void _handleIncomingChatRequest(IncomingChatRequestRealtime req) {
     if (!_isAdvisorOnline) return;
+    if (req.requestType == 4) return; // Text reading is handled via notifications, not live chat popups
 
     // Suppress incoming requests if advisor is currently in an active or on-hold session
     if (_sessionState == SessionState.active || _sessionState == SessionState.hold || _activeRequest != null) return;
@@ -998,6 +999,9 @@ class SessionProvider extends ChangeNotifier {
               : (double.tryParse(rateVal?.toString() ?? '') ?? _advisorBaseRate);
           final reqTypeVal = r['requestType'] ?? r['RequestType'] ?? 1;
           final int reqTypeInt = (reqTypeVal is num) ? reqTypeVal.toInt() : int.tryParse(reqTypeVal.toString()) ?? 1;
+          if (reqTypeInt == 4 || reqTypeVal.toString().toLowerCase().contains('text')) {
+            continue;
+          }
 
           _incomingRequests.add(SessionRequestItem(
             id: id,
