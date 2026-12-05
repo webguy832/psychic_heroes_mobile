@@ -3,11 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../models/notification_model.dart';
 import '../../providers/user_provider.dart';
-import '../advisors/advisor_premium_requests_screen.dart';
-import '../advisors/advisor_text_readings_screen.dart';
-import '../menu_pages/customer_premium_requests_screen.dart';
-import '../menu_pages/reading_history_screen.dart';
 import '../shared/app_footer_widget.dart';
+import '../shared/notification_action_handler.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({Key? key}) : super(key: key);
@@ -105,33 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   void _handleNotificationTap(NotificationDto n) {
-    if (!n.isRead && n.id > 0) {
-      _handleMarkRead(n);
-    }
-
-    final userProv = Provider.of<UserProvider>(context, listen: false);
-    final isAdvisor = userProv.isAdvisor;
-    final type = n.notificationType;
-    final text = '${n.title} ${n.message}'.toLowerCase();
-
-    final isTextReading = type == 2 || type == 13 || type == 8 || text.contains('text reading');
-    final isLuxe = type == 3 || type == 5 || type == 6 || type == 7 || text.contains('luxe') || text.contains('premium');
-
-    if (isTextReading) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => isAdvisor ? const AdvisorTextReadingsScreen() : const ReadingHistoryScreen(),
-        ),
-      );
-    } else if (isLuxe) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => isAdvisor ? const AdvisorPremiumRequestsScreen() : const CustomerPremiumRequestsScreen(),
-        ),
-      );
-    }
+    handleNotificationAction(context, n, fromNotificationsScreen: true);
   }
 
   IconData _getNotificationIcon(NotificationDto n) {

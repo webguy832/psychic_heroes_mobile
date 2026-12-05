@@ -970,8 +970,42 @@ class SessionProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> _pollAdvisorRequestsOnce(String advisorProfileId, String advisorName) async {
-    if (!_isAdvisorOnline) return;
+  Future<List<SessionRequestItem>> refreshAdvisorIncomingRequests({bool force = false}) async {
+    String effectiveProfileId = _currentAdvisorProfileId ?? '';
+    if (effectiveProfileId.isEmpty) {
+      effectiveProfileId = await StorageService.getAdvisorProfileId() ?? '';
+    }
+    if (effectiveProfileId.isEmpty) {
+      try {
+        final advDetails = await _chatService.getAdvisorProfileDetails();
+        if (advDetails != null) {
+          final pid = advDetails['id']?.toString() ??
+              advDetails['Id']?.toString() ??
+              advDetails['userProfile']?['id']?.toString() ??
+              advDetails['userProfile']?['Id']?.toString();
+          if (pid != null && pid.isNotEmpty) {
+            effectiveProfileId = pid;
+            await StorageService.saveAdvisorProfileId(pid);
+          }
+        }
+      } catch (_) {}
+    }
+    if (effectiveProfileId.isEmpty) return _incomingRequests;
+    _currentAdvisorProfileId = effectiveProfileId;
+    await _pollAdvisorRequestsOnce(
+      effectiveProfileId,
+      _currentUserName.isNotEmpty ? _currentUserName : 'Advisor',
+      ignoreOnlineCheck: force,
+    );
+    return _incomingRequests;
+  }
+
+  Future<void> _pollAdvisorRequestsOnce(
+    String advisorProfileId,
+    String advisorName, {
+    bool ignoreOnlineCheck = false,
+  }) async {
+    if (!ignoreOnlineCheck && !_isAdvisorOnline) return;
     if (_sessionState == SessionState.active || _sessionState == SessionState.hold || _activeRequest != null) return;
     try {
       final requests = await _chatService.getChatRequests(advisorProfileId);

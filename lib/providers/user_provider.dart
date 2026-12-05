@@ -9,11 +9,7 @@ import '../models/notification_model.dart';
 import '../services/user_service.dart';
 import '../services/advisor_service.dart';
 import '../services/signalr_service.dart';
-import '../views/advisors/advisor_premium_requests_screen.dart';
-import '../views/advisors/advisor_text_readings_screen.dart';
-import '../views/menu_pages/customer_premium_requests_screen.dart';
-import '../views/menu_pages/reading_history_screen.dart';
-import '../views/user/notifications_screen.dart';
+import '../views/shared/notification_action_handler.dart';
 
 class UserProvider extends ChangeNotifier {
   final UserService _userService = UserService();
@@ -387,17 +383,41 @@ class UserProvider extends ChangeNotifier {
     if (messenger == null) return;
 
     final detail = notification.message;
+    final lower = '${notification.title} $detail'.toLowerCase();
     final nType = notification.notificationType;
     final isPremium = nType == 3 ||
         nType == 5 ||
         nType == 6 ||
         nType == 7 ||
-        detail.toLowerCase().contains('premium') ||
-        detail.toLowerCase().contains('luxe');
+        lower.contains('premium') ||
+        lower.contains('luxe');
     final isTextReading = nType == 2 ||
         nType == 13 ||
         nType == 8 ||
-        detail.toLowerCase().contains('text reading');
+        lower.contains('text reading');
+    final isVideoCall = nType == 17 || lower.contains('video');
+    final isVoiceCall = nType == 16 || lower.contains('voice') || (lower.contains('call') && !isVideoCall);
+    final isChat = nType == 14 || nType == 15 || lower.contains('chat') || lower.contains('message');
+
+    final Color accentColor = isPremium ? AppColors.accentGold : AppColors.onlineGreen;
+    final IconData bannerIcon = isPremium
+        ? Icons.diamond_rounded
+        : (isTextReading
+            ? Icons.mail_rounded
+            : (isVideoCall
+                ? Icons.videocam_rounded
+                : (isVoiceCall
+                    ? Icons.phone_in_talk_rounded
+                    : (isChat ? Icons.chat_bubble_rounded : Icons.notifications_active_rounded))));
+    final String bannerTitle = isPremium
+        ? "Luxe Service Update"
+        : (isTextReading
+            ? "Text Reading Request"
+            : (isVideoCall
+                ? "Video Call Request"
+                : (isVoiceCall
+                    ? "Voice Call Request"
+                    : (nType == 14 ? "Chat Request" : (isChat ? "New Message" : "New Notification")))));
 
     messenger.removeCurrentSnackBar();
     messenger.showSnackBar(
@@ -409,7 +429,7 @@ class UserProvider extends ChangeNotifier {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: isPremium ? AppColors.accentGold : AppColors.onlineGreen,
+            color: accentColor,
             width: 1.5,
           ),
         ),
@@ -420,14 +440,12 @@ class UserProvider extends ChangeNotifier {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: (isPremium ? AppColors.accentGold : AppColors.onlineGreen).withOpacity(0.18),
+                color: accentColor.withOpacity(0.18),
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                isPremium
-                    ? Icons.diamond_rounded
-                    : (isTextReading ? Icons.mail_rounded : Icons.notifications_active_rounded),
-                color: isPremium ? AppColors.accentGold : AppColors.onlineGreen,
+                bannerIcon,
+                color: accentColor,
                 size: 20,
               ),
             ),
@@ -438,11 +456,9 @@ class UserProvider extends ChangeNotifier {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isPremium
-                        ? "Luxe Service Update"
-                        : (isTextReading ? "Text Reading Request" : "New Notification"),
+                    bannerTitle,
                     style: TextStyle(
-                      color: isPremium ? AppColors.accentGold : AppColors.onlineGreen,
+                      color: accentColor,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -460,7 +476,7 @@ class UserProvider extends ChangeNotifier {
             const SizedBox(width: 8),
             TextButton(
               style: TextButton.styleFrom(
-                backgroundColor: isPremium ? AppColors.accentGold : AppColors.onlineGreen,
+                backgroundColor: accentColor,
                 foregroundColor: Colors.black,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -469,24 +485,7 @@ class UserProvider extends ChangeNotifier {
                 messenger.hideCurrentSnackBar();
                 final nav = appNavigatorKey.currentState;
                 if (nav == null) return;
-
-                if (isAdvisor) {
-                  if (isPremium) {
-                    nav.push(MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()));
-                  } else if (isTextReading) {
-                    nav.push(MaterialPageRoute(builder: (_) => const AdvisorTextReadingsScreen()));
-                  } else {
-                    nav.push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
-                  }
-                } else {
-                  if (isPremium) {
-                    nav.push(MaterialPageRoute(builder: (_) => const CustomerPremiumRequestsScreen()));
-                  } else if (isTextReading) {
-                    nav.push(MaterialPageRoute(builder: (_) => const ReadingHistoryScreen()));
-                  } else {
-                    nav.push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
-                  }
-                }
+                handleNotificationAction(nav.context, notification);
               },
               child: const Text("View", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
             ),
