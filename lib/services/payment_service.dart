@@ -100,7 +100,7 @@ class PaymentService {
     return code.toLowerCase() == "magic10" || code.toLowerCase() == "welcome20";
   }
 
-  static const String _stripePublishableKey =
+  static const String stripePublishableKey =
       'pk_test_51Ssi6QLS6GadYP7Bk5d7IM76ErKe0D6tsfFAc8ieDhNwiMjm2vcR6A2xEgcFReZOvpN4tbIpwgAH5wwpt3ZOEBhJ00WiKUNiML';
 
   Future<String> createPaymentIntent(double amount, Map<String, dynamic> billingAddress) async {
@@ -132,7 +132,7 @@ class PaymentService {
   }) async {
     final paymentIntentId = clientSecret.split('_secret_').first;
     final headers = {
-      'Authorization': 'Bearer $_stripePublishableKey',
+      'Authorization': 'Bearer $stripePublishableKey',
       'Content-Type': 'application/x-www-form-urlencoded',
     };
 

@@ -20,6 +20,75 @@
 
   <title>PsychicHeroes Mobile</title>
   <link rel="manifest" href="manifest.json">
+  <script src="https://js.stripe.com/v3/"></script>
+  <script>
+    window.phStripeInit = function(containerId, publishableKey) {
+      try {
+        if (typeof Stripe === 'undefined') return 'Stripe.js not loaded';
+        if (!window._phStripe) {
+          window._phStripe = Stripe(publishableKey);
+        }
+        var container = document.getElementById(containerId);
+        if (!container) return 'Container not found';
+        container.innerHTML = '';
+        var elements = window._phStripe.elements();
+        var card = elements.create('card', {
+          hidePostalCode: true,
+          style: {
+            base: {
+              fontSize: '15px',
+              color: '#0F172A',
+              fontFamily: '"Inter", "Helvetica Neue", Helvetica, sans-serif',
+              '::placeholder': { color: '#94A3B8' }
+            },
+            invalid: { color: '#EF4444' }
+          }
+        });
+        card.mount('#' + containerId);
+        window._phCardElement = card;
+        window._phCardComplete = false;
+        window._phCardError = '';
+        card.on('change', function(event) {
+          window._phCardComplete = !!event.complete;
+          window._phCardError = event.error ? event.error.message : '';
+        });
+        return 'ok';
+      } catch (e) {
+        return e.message || 'Stripe init failed';
+      }
+    };
+
+    window.phStripeConfirmCardPayment = async function(clientSecret, billingJson) {
+      try {
+        if (!window._phStripe || !window._phCardElement) {
+          return JSON.stringify({ error: 'Stripe card form is not initialized.' });
+        }
+        if (window._phCardError) {
+          return JSON.stringify({ error: window._phCardError });
+        }
+        if (!window._phCardComplete) {
+          return JSON.stringify({ error: 'Please enter complete card details (number, expiry, and CVC).' });
+        }
+        var billing = {};
+        try { billing = JSON.parse(billingJson); } catch (_) {}
+        var res = await window._phStripe.confirmCardPayment(clientSecret, {
+          payment_method: {
+            card: window._phCardElement,
+            billing_details: billing
+          }
+        });
+        if (res.error) {
+          return JSON.stringify({ error: res.error.message || 'Card payment failed.' });
+        }
+        if (res.paymentIntent && res.paymentIntent.status === 'succeeded') {
+          return JSON.stringify({ status: 'succeeded', id: res.paymentIntent.id });
+        }
+        return JSON.stringify({ status: (res.paymentIntent && res.paymentIntent.status) || 'unknown' });
+      } catch (e) {
+        return JSON.stringify({ error: e.message || 'Unexpected Stripe error.' });
+      }
+    };
+  </script>
 
   <style>
     body {
