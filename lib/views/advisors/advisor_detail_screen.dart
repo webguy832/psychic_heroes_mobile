@@ -817,6 +817,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (userProv.isAdvisor) ...[
                 Container(
@@ -1161,6 +1162,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
 
               // ABOUT SECTION (From API: a.aboutMyServices or a.bio)
               Container(
+                width: double.infinity,
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -1190,6 +1192,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
 
               // EXPERIENCE & QUALIFICATIONS (From API: a.experienceAndQualifications)
               Container(
+                width: double.infinity,
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -1219,6 +1222,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
 
               // WHAT CLIENTS SAY / REVIEWS SECTION (Dynamic from api/Web/GetAdvisorReviews)
               Container(
+                width: double.infinity,
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
