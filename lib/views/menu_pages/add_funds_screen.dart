@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -59,6 +60,7 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
   bool _paymentSuccess = false;
   bool _paymentFailed = false;
   String _paymentErrorMessage = '';
+  String _paymentDebugLog = '';
   double _rechargedAmount = 0.0;
   double _bonusAmount = 0.0;
   String? _stripeCardViewType;
@@ -273,10 +275,12 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
     setState(() {
       _isProcessingPayment = true;
       _paymentErrorMessage = '';
+      _paymentDebugLog = '';
       _paymentSuccess = false;
       _paymentFailed = false;
     });
 
+    final debugLines = <String>[];
     try {
       final guidRegex = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
       final rawCountry = _existingBilling!.country.isNotEmpty ? _existingBilling!.country : (_selectedCountry?.id ?? '');
@@ -307,10 +311,15 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
         'countryCode': safeCountryCode,
       };
 
+      debugLines.add('STEP 1 -> POST api/payment/create');
+      debugLines.add('REQ: ${jsonEncode({'amount': _selectedPackage!.amount, 'billingAddress': billingMap})}');
+      debugPrint(debugLines.join('\n'));
+
       final clientSecret = await _paymentService.createPaymentIntent(
         _selectedPackage!.amount,
         billingMap,
       );
+      debugLines.add('RES createPaymentIntent: clientSecret=${clientSecret.length > 20 ? '${clientSecret.substring(0, 20)}...' : clientSecret}');
 
       String paymentIntentId;
       if (kIsWeb) {
@@ -321,13 +330,16 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
             'line1': _existingBilling!.addressLine1,
             'city': _existingBilling!.city,
             'postal_code': _existingBilling!.postalCode,
-            'country': _selectedCountry?.countryCode ?? 'US',
+            'country': safeCountryCode,
           },
         };
+        debugLines.add('STEP 2 -> StripeWebHelper.confirmCardPayment');
+        debugLines.add('STRIPE BILLING: ${jsonEncode(stripeBillingDetails)}');
         final stripeRes = await StripeWebHelper.confirmCardPayment(
           clientSecret,
           stripeBillingDetails,
         );
+        debugLines.add('STRIPE RES: ${jsonEncode(stripeRes)}');
         if (stripeRes['error'] != null) {
           throw Exception(stripeRes['error'].toString());
         }
@@ -353,7 +365,10 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
         );
       }
 
+      debugLines.add('STEP 3 -> POST api/payment/confirm ($paymentIntentId)');
       await _paymentService.confirmPayment(paymentIntentId);
+      debugLines.add('SUCCESS');
+      debugPrint(debugLines.join('\n'));
 
       if (!mounted) return;
 
@@ -372,11 +387,14 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
         _paymentSuccess = true;
       });
     } catch (e) {
+      debugLines.add('ERROR: $e');
+      debugPrint(debugLines.join('\n'));
       if (!mounted) return;
       final cleanMsg = e.toString().replaceFirst('Exception: ', '').trim();
       setState(() {
         _isProcessingPayment = false;
         _paymentFailed = true;
+        _paymentDebugLog = debugLines.join('\n');
         _paymentErrorMessage = cleanMsg.isNotEmpty
             ? cleanMsg
             : 'An unexpected error occurred while processing payment. Please try again.';
@@ -1598,7 +1616,28 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
               color: Color(0xFF64748B),
             ),
           ),
-          const SizedBox(height: 28),
+          if (_paymentDebugLog.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: SelectableText(
+                _paymentDebugLog,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                  color: Color(0xFF334155),
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 24),
 
           Container(
             width: double.infinity,
