@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/audio_service.dart';
 import '../../models/notification_model.dart';
-import '../../models/session_request_model.dart';
 import '../../providers/navigation_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/user_provider.dart';
