@@ -441,6 +441,7 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC), // Web app slate-50 background
+      resizeToAvoidBottomInset: !kIsWeb,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
