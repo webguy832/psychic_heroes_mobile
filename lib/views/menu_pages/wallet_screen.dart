@@ -99,10 +99,8 @@ class _WalletScreenState extends State<WalletScreen> {
             color: Color(0xFF0F172A),
           ),
         ),
-        actions: const [
-          NotificationBellButton(iconColor: Color(0xFF0F172A)),
-        ],
         actions: [
+          const NotificationBellButton(iconColor: Color(0xFF0F172A)),
           IconButton(
             tooltip: "Refresh Wallet",
             icon: const Icon(Icons.refresh_rounded, color: Color(0xFF475569)),
