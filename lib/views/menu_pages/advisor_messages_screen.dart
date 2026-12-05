@@ -9,6 +9,7 @@ import '../../providers/session_provider.dart';
 import '../../providers/user_provider.dart';
 import '../advisors/live_session_screen.dart';
 import '../shared/app_footer_widget.dart';
+import '../shared/notification_bell_button.dart';
 import '../user/login_screen.dart';
 
 class AdvisorMessagesScreen extends StatefulWidget {
@@ -46,6 +47,9 @@ class _AdvisorMessagesScreenState extends State<AdvisorMessagesScreen> {
           foregroundColor: Colors.white,
           elevation: 0,
           title: const Text("Advisor Chat Messages", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)),
+          actions: const [
+            NotificationBellButton(onlyWhenPushed: true),
+          ],
         ),
         body: Center(
           child: Padding(
@@ -140,6 +144,9 @@ class _AdvisorMessagesScreenState extends State<AdvisorMessagesScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         title: const Text("Advisor Chat Messages", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)),
+        actions: const [
+          NotificationBellButton(onlyWhenPushed: true),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(

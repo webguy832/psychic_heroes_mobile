@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/user_provider.dart';
 import '../shared/custom_button.dart';
 import '../shared/app_footer_widget.dart';
+import '../shared/notification_bell_button.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({Key? key}) : super(key: key);
@@ -46,6 +47,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         title: const Text("Account Settings & Preferences", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(

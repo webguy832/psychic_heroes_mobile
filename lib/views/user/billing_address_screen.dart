@@ -6,6 +6,7 @@ import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../shared/custom_button.dart';
 import '../shared/custom_text_field.dart';
+import '../shared/notification_bell_button.dart';
 
 class BillingAddressScreen extends StatefulWidget {
   const BillingAddressScreen({Key? key}) : super(key: key);
@@ -82,6 +83,9 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         title: const Text("Billing Addresses", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,

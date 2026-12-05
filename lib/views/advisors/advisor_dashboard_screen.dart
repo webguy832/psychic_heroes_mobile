@@ -45,6 +45,7 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
       final sessionProv = Provider.of<SessionProvider>(context, listen: false);
       final user = userProv.user;
       if (user != null && user.id.isNotEmpty) {
+        userProv.pollNotificationsSilently();
         final profileId = await userProv.getOrFetchAdvisorProfileId();
         final effectiveId = (profileId != null && profileId.isNotEmpty) ? profileId : user.id;
         sessionProv.startAdvisorPolling(effectiveId, advisorName: user.displayName, userId: user.id);

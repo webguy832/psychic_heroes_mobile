@@ -6,6 +6,7 @@ import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../shared/custom_button.dart';
 import '../shared/custom_text_field.dart';
+import '../shared/notification_bell_button.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({Key? key}) : super(key: key);
@@ -153,6 +154,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         title: const Text("Edit Profile & Contact Info", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: SingleChildScrollView(
         padding: AppStyles.paddingPage,

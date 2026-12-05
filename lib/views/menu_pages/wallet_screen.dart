@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../shared/app_footer_widget.dart';
+import '../shared/notification_bell_button.dart';
 import 'add_funds_screen.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -98,6 +99,9 @@ class _WalletScreenState extends State<WalletScreen> {
             color: Color(0xFF0F172A),
           ),
         ),
+        actions: const [
+          NotificationBellButton(iconColor: Color(0xFF0F172A)),
+        ],
         actions: [
           IconButton(
             tooltip: "Refresh Wallet",

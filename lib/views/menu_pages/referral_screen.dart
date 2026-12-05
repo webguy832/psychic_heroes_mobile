@@ -6,6 +6,7 @@ import '../../core/constants/app_styles.dart';
 import '../../providers/user_provider.dart';
 import '../shared/custom_button.dart';
 import '../shared/app_footer_widget.dart';
+import '../shared/notification_bell_button.dart';
 
 class ReferralScreen extends StatefulWidget {
   const ReferralScreen({Key? key}) : super(key: key);
@@ -104,6 +105,9 @@ class _ReferralScreenState extends State<ReferralScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         title: const Text("Referrals & Karma Rewards", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(

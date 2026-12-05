@@ -8,6 +8,7 @@ import '../../services/helpdesk_service.dart';
 import '../shared/custom_button.dart';
 import '../shared/custom_text_field.dart';
 import '../shared/app_footer_widget.dart';
+import '../shared/notification_bell_button.dart';
 
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({Key? key}) : super(key: key);
@@ -384,6 +385,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         title: const Text("Help Center & 24/7 Support", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white)),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _loadData,

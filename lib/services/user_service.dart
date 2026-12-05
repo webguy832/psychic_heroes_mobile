@@ -216,32 +216,45 @@ class UserService {
     }
   }
 
+  List<NotificationDto> _parseNotificationList(dynamic response) {
+    final list = (response is List)
+        ? response
+        : (response is Map && response['data'] is List
+            ? response['data']
+            : (response is Map && response['Data'] is List ? response['Data'] : null));
+    if (list is List) {
+      return list
+          .whereType<Map>()
+          .map((item) => NotificationDto.fromJson(Map<String, dynamic>.from(item)))
+          .toList();
+    }
+    return [];
+  }
+
   Future<List<NotificationDto>> getNotifications({bool isAdvisor = false}) async {
     final token = await StorageService.getToken();
     if (token == null || token.isEmpty) return [];
 
     if (isAdvisor) {
-      try {
-        final response = await ApiClient.get(ApiEndpoints.advisorNotifications, logoutOn401: false);
-        final list = (response is List)
-            ? response
-            : (response is Map && response['data'] is List ? response['data'] : null);
-        if (list != null) {
-          return list.map((item) => NotificationDto.fromJson(item as Map<String, dynamic>)).toList();
+      final results = await Future.wait([
+        ApiClient.get(ApiEndpoints.advisorNotifications, logoutOn401: false).catchError((_) => null),
+        ApiClient.get(ApiEndpoints.userNotifications, logoutOn401: false).catchError((_) => null),
+      ]);
+      final Map<int, NotificationDto> merged = {};
+      for (final res in results) {
+        for (final item in _parseNotificationList(res)) {
+          if (item.id > 0) {
+            merged.putIfAbsent(item.id, () => item);
+          }
         }
-      } catch (_) {}
-      return [];
+      }
+      final list = merged.values.toList()..sort((a, b) => b.id.compareTo(a.id));
+      return list;
     }
 
     try {
       final response = await ApiClient.get(ApiEndpoints.userNotifications, logoutOn401: false);
-      final list = (response is List)
-          ? response
-          : (response is Map && response['data'] is List ? response['data'] : null);
-      if (list != null) {
-        return list.map((item) => NotificationDto.fromJson(item as Map<String, dynamic>)).toList();
-      }
-      return [];
+      return _parseNotificationList(response);
     } catch (_) {
       return [];
     }

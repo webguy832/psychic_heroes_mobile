@@ -7,6 +7,7 @@ import '../../core/services/audio_service.dart';
 import '../../models/text_reading_model.dart';
 import '../../providers/user_provider.dart';
 import '../../services/text_reading_service.dart';
+import '../shared/notification_bell_button.dart';
 
 class AdvisorTextReadingReplyScreen extends StatefulWidget {
   final int requestId;
@@ -333,6 +334,9 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
           "Reading Request #${widget.requestId}",
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
         ),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary)))

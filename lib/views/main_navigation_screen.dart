@@ -26,12 +26,26 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  bool _requestedInitialProfile = false;
+
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthProvider>(context);
     final nav = Provider.of<NavigationProvider>(context);
     final userProv = Provider.of<UserProvider>(context);
     final isLoggedIn = auth.isLoggedIn;
+
+    if (isLoggedIn && userProv.user == null && !userProv.isLoading && !_requestedInitialProfile) {
+      _requestedInitialProfile = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Provider.of<UserProvider>(context, listen: false).fetchUserProfile();
+        }
+      });
+    } else if (!isLoggedIn && _requestedInitialProfile) {
+      _requestedInitialProfile = false;
+    }
+
     final isAdvisor = isLoggedIn && userProv.isAdvisor;
 
     final List<Widget> screens = !isLoggedIn

@@ -9,6 +9,7 @@ import '../../models/premium_service_model.dart';
 import '../../models/text_reading_model.dart';
 import '../../providers/user_provider.dart';
 import '../../services/premium_service.dart';
+import '../shared/notification_bell_button.dart';
 
 class AdvisorPremiumOrderDetailScreen extends StatefulWidget {
   final int requestId;
@@ -324,6 +325,9 @@ class _AdvisorPremiumOrderDetailScreenState extends State<AdvisorPremiumOrderDet
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: const [
+          NotificationBellButton(),
+        ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))

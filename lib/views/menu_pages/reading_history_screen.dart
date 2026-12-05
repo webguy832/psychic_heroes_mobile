@@ -7,6 +7,7 @@ import '../../providers/user_provider.dart';
 import '../advisors/session_after_summary_screen.dart';
 import '../shared/app_footer_widget.dart';
 import '../shared/loading_indicator.dart';
+import '../shared/notification_bell_button.dart';
 
 class ReadingHistoryScreen extends StatefulWidget {
   const ReadingHistoryScreen({Key? key}) : super(key: key);
@@ -52,6 +53,7 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
         ),
         actions: [
+          const NotificationBellButton(onlyWhenPushed: true),
           IconButton(
             tooltip: "Refresh History",
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
