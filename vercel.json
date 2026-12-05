@@ -2,7 +2,7 @@
   "version": 2,
   "framework": null,
   "installCommand": "npm install && (if [ -d flutter ]; then cd flutter && git pull && cd .. ; else git clone --depth 1 -b stable https://github.com/flutter/flutter.git; fi)",
-  "buildCommand": "export PATH=\"$PATH:$(pwd)/flutter/bin\" && flutter config --no-analytics && flutter build web --release --pwa-strategy=none",
+  "buildCommand": "export PATH=\"$PATH:$(pwd)/flutter/bin\" && flutter config --no-analytics && flutter build web --release --pwa-strategy=none && sed -i \"s|main.dart.js|main.dart.js?v=$(date +%s)|g\" build/web/flutter_bootstrap.js",
   "outputDirectory": "build/web",
   "headers": [
     {

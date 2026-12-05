@@ -179,6 +179,9 @@ class ApiClient {
           errorMessage = decoded['error'].toString();
         } else if (decoded is Map && decoded.containsKey('title') && decoded['title'] != null) {
           errorMessage = decoded['title'].toString();
+          if (response.body.isNotEmpty && response.body.length < 300) {
+            errorMessage = '$errorMessage (${response.body})';
+          }
         }
       } catch (_) {}
       throw ApiException(errorMessage, statusCode: response.statusCode);
