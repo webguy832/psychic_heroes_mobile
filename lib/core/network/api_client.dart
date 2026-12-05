@@ -167,12 +167,18 @@ class ApiClient {
       String errorMessage = "Request failed with status code ${response.statusCode}";
       try {
         final decoded = jsonDecode(response.body);
-        if (decoded is Map && decoded.containsKey('message')) {
-          errorMessage = decoded['message'];
-        } else if (decoded is Map && decoded.containsKey('error')) {
-          errorMessage = decoded['error'];
-        } else if (decoded is Map && decoded.containsKey('title')) {
-          errorMessage = decoded['title'];
+        if (decoded is Map && decoded.containsKey('errors') && decoded['errors'] is Map) {
+          final errs = decoded['errors'] as Map;
+          final details = errs.entries.map((e) => '${e.key}: ${e.value}').join('; ');
+          if (details.isNotEmpty) {
+            errorMessage = details;
+          }
+        } else if (decoded is Map && decoded.containsKey('message') && decoded['message'] != null) {
+          errorMessage = decoded['message'].toString();
+        } else if (decoded is Map && decoded.containsKey('error') && decoded['error'] != null) {
+          errorMessage = decoded['error'].toString();
+        } else if (decoded is Map && decoded.containsKey('title') && decoded['title'] != null) {
+          errorMessage = decoded['title'].toString();
         }
       } catch (_) {}
       throw ApiException(errorMessage, statusCode: response.statusCode);

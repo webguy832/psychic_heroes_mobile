@@ -160,7 +160,8 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
             _lastNameController.text = u.lastName ?? (names.length > 1 ? names.sublist(1).join(' ') : '');
             _emailController.text = u.email;
             _phoneController.text = u.phoneNumber ?? u.addressPhone ?? '';
-            _dobController.text = u.dateOfBirth != null ? u.dateOfBirth!.split('T').first : '';
+            final rawDob = u.dateOfBirth != null ? u.dateOfBirth!.split('T').first : '';
+            _dobController.text = DateTime.tryParse(rawDob) != null ? rawDob : '';
             _addressController.text = u.addressStreet ?? '';
             _cityController.text = u.addressCity ?? '';
             _stateController.text = u.addressState ?? '';
@@ -209,7 +210,15 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
     setState(() => _isSavingBilling = true);
 
     final dobText = _dobController.text.trim();
-    final dobUtc = dobText.isNotEmpty ? '${dobText}T00:00:00Z' : null;
+    final parsedDob = DateTime.tryParse(dobText);
+    final dobUtc = parsedDob != null ? '${DateFormat('yyyy-MM-dd').format(parsedDob)}T00:00:00Z' : null;
+
+    final rawCountryId = _selectedCountry!.id;
+    final guidRegex = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+    final safeCountryId = guidRegex.hasMatch(rawCountryId) ? rawCountryId : '00000000-0000-0000-0000-000000000001';
+    final safeCountryCode = (_selectedCountry!.countryCode != null && _selectedCountry!.countryCode!.isNotEmpty)
+        ? _selectedCountry!.countryCode!
+        : (_selectedCountry!.countryText.isNotEmpty ? _selectedCountry!.countryText : 'US');
 
     final dto = BillingAddressDto(
       billingId: _existingBilling?.billingId ?? 0,
@@ -224,8 +233,8 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
       postalCode: _postalCodeController.text.trim(),
       phone: _phoneController.text.trim(),
       isDefault: true,
-      country: _selectedCountry!.id,
-      countryCode: _selectedCountry!.countryCode ?? _selectedCountry!.countryText,
+      country: safeCountryId,
+      countryCode: safeCountryCode,
     );
 
     try {
@@ -269,21 +278,30 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
     });
 
     try {
+      final guidRegex = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+      final rawCountry = _existingBilling!.country.isNotEmpty ? _existingBilling!.country : (_selectedCountry?.id ?? '');
+      final safeCountry = guidRegex.hasMatch(rawCountry) ? rawCountry : '00000000-0000-0000-0000-000000000001';
+      final rawCountryCode = _existingBilling!.countryCode ?? _selectedCountry?.countryCode ?? 'US';
+      final safeCountryCode = rawCountryCode.isNotEmpty ? rawCountryCode : 'US';
+      final safeDob = (_existingBilling!.dateOfBirth != null && DateTime.tryParse(_existingBilling!.dateOfBirth!) != null)
+          ? _existingBilling!.dateOfBirth
+          : null;
+
       final billingMap = {
         'billingId': _existingBilling!.billingId ?? 0,
-        'firstName': _existingBilling!.firstName,
-        'lastName': _existingBilling!.lastName,
-        'dateOfBirth': _existingBilling!.dateOfBirth,
-        'email': _existingBilling!.email,
+        'firstName': (_existingBilling!.firstName ?? '').isNotEmpty ? _existingBilling!.firstName : 'User',
+        'lastName': (_existingBilling!.lastName ?? '').isNotEmpty ? _existingBilling!.lastName : 'Member',
+        'dateOfBirth': safeDob,
+        'email': _existingBilling!.email ?? _emailController.text.trim(),
         'address1': _existingBilling!.addressLine1,
         'address2': null,
         'city': _existingBilling!.city,
         'state': _existingBilling!.state,
         'postalCode': _existingBilling!.postalCode,
-        'phone': _existingBilling!.phone,
+        'phone': _existingBilling!.phone ?? '',
         'isDefault': true,
-        'country': _selectedCountry?.id ?? "1",
-        'countryCode': _selectedCountry?.countryCode ?? "US",
+        'country': safeCountry,
+        'countryCode': safeCountryCode,
       };
 
       final clientSecret = await _paymentService.createPaymentIntent(

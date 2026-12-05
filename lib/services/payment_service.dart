@@ -59,24 +59,24 @@ class PaymentService {
       }
     } catch (_) {}
 
-    // Comprehensive standard country list
+    // Comprehensive standard country list (valid UUID fallbacks for .NET Guid binding)
     return [
-      CountryDto(id: "1", countryText: "United States", countryCode: "US"),
-      CountryDto(id: "2", countryText: "Canada", countryCode: "CA"),
-      CountryDto(id: "3", countryText: "United Kingdom", countryCode: "GB"),
-      CountryDto(id: "4", countryText: "Australia", countryCode: "AU"),
-      CountryDto(id: "5", countryText: "New Zealand", countryCode: "NZ"),
-      CountryDto(id: "6", countryText: "Germany", countryCode: "DE"),
-      CountryDto(id: "7", countryText: "France", countryCode: "FR"),
-      CountryDto(id: "8", countryText: "Ireland", countryCode: "IE"),
-      CountryDto(id: "9", countryText: "India", countryCode: "IN"),
-      CountryDto(id: "10", countryText: "Singapore", countryCode: "SG"),
-      CountryDto(id: "11", countryText: "South Africa", countryCode: "ZA"),
-      CountryDto(id: "12", countryText: "Spain", countryCode: "ES"),
-      CountryDto(id: "13", countryText: "Italy", countryCode: "IT"),
-      CountryDto(id: "14", countryText: "Netherlands", countryCode: "NL"),
-      CountryDto(id: "15", countryText: "Sweden", countryCode: "SE"),
-      CountryDto(id: "16", countryText: "Switzerland", countryCode: "CH"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000001", countryText: "United States", countryCode: "US"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000002", countryText: "Canada", countryCode: "CA"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000003", countryText: "United Kingdom", countryCode: "GB"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000004", countryText: "Australia", countryCode: "AU"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000005", countryText: "New Zealand", countryCode: "NZ"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000006", countryText: "Germany", countryCode: "DE"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000007", countryText: "France", countryCode: "FR"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000008", countryText: "Ireland", countryCode: "IE"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000009", countryText: "India", countryCode: "IN"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000010", countryText: "Singapore", countryCode: "SG"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000011", countryText: "South Africa", countryCode: "ZA"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000012", countryText: "Spain", countryCode: "ES"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000013", countryText: "Italy", countryCode: "IT"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000014", countryText: "Netherlands", countryCode: "NL"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000015", countryText: "Sweden", countryCode: "SE"),
+      CountryDto(id: "00000000-0000-0000-0000-000000000016", countryText: "Switzerland", countryCode: "CH"),
     ];
   }
 
