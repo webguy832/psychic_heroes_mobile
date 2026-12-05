@@ -282,7 +282,10 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
       final rawCountry = _existingBilling!.country.isNotEmpty ? _existingBilling!.country : (_selectedCountry?.id ?? '');
       final safeCountry = guidRegex.hasMatch(rawCountry) ? rawCountry : '00000000-0000-0000-0000-000000000001';
       final rawCountryCode = _existingBilling!.countryCode ?? _selectedCountry?.countryCode ?? 'US';
-      final safeCountryCode = rawCountryCode.isNotEmpty ? rawCountryCode : 'US';
+      final selectedIso = (_selectedCountry?.countryCode ?? '').trim();
+      final safeCountryCode = (rawCountryCode.trim().length == 2)
+          ? rawCountryCode.trim().toUpperCase()
+          : (selectedIso.length == 2 ? selectedIso.toUpperCase() : 'US');
       final safeDob = (_existingBilling!.dateOfBirth != null && DateTime.tryParse(_existingBilling!.dateOfBirth!) != null)
           ? _existingBilling!.dateOfBirth
           : null;
