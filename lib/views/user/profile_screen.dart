@@ -87,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(isAdvisor ? "Advisor Profile" : "User Profile", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         actions: [
-          const NotificationBellButton(),
+          const NotificationBellButton(onlyWhenPushed: true),
           IconButton(
             icon: const Icon(Icons.edit_note_rounded, color: Colors.white),
             onPressed: () {

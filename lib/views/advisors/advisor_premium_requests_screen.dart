@@ -275,7 +275,7 @@ class _AdvisorPremiumRequestsScreenState extends State<AdvisorPremiumRequestsScr
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          const NotificationBellButton(),
+          const NotificationBellButton(onlyWhenPushed: true),
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.accentGold),
             onPressed: _loadRequests,

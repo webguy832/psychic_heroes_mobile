@@ -12,7 +12,6 @@ import 'live_session_screen.dart';
 import 'video_call_screen.dart';
 import 'voice_call_screen.dart';
 import 'advisor_text_readings_screen.dart';
-import '../shared/notification_bell_button.dart';
 import 'advisor_premium_requests_screen.dart';
 import '../../core/services/audio_service.dart';
 
@@ -271,7 +270,6 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
                   activeColor: const Color(0xFF4ADE80),
                   onChanged: (_) => sessionProv.toggleAdvisorOnline(),
                 ),
-                const NotificationBellButton(),
               ],
             ),
           ),

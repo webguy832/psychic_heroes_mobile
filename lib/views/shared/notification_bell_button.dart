@@ -8,14 +8,19 @@ import '../user/notifications_screen.dart';
 
 class NotificationBellButton extends StatelessWidget {
   final Color iconColor;
+  final bool onlyWhenPushed;
 
   const NotificationBellButton({
     Key? key,
     this.iconColor = Colors.white,
+    this.onlyWhenPushed = false,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    if (onlyWhenPushed && !Navigator.canPop(context)) {
+      return const SizedBox.shrink();
+    }
     final auth = Provider.of<AuthProvider>(context);
     final userProv = Provider.of<UserProvider>(context);
     final unread = auth.isLoggedIn ? userProv.unreadNotificationsCount : 0;

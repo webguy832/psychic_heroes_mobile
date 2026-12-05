@@ -132,7 +132,7 @@ class _PremiumServicesBrowseScreenState extends State<PremiumServicesBrowseScree
           ],
         ),
         actions: [
-          const NotificationBellButton(),
+          const NotificationBellButton(onlyWhenPushed: true),
           if (isLoggedIn)
             TextButton.icon(
               style: TextButton.styleFrom(
