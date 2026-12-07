@@ -401,6 +401,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     else
                       _buildPromoHeroBanner(),
 
+                    if (kIsWeb) ...[
+                      const SizedBox(height: 16),
+                      _buildAndroidAppDownloadBanner(context),
+                    ],
+
                     const SizedBox(height: 16),
 
                     // 3. Two Quick Action Feature Cards (Public Square & Flash Deal)
@@ -637,11 +642,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     // 14. FAQ Accordion (<app-faq>)
                     const HomeFaqWidget(),
-
-                    if (kIsWeb) ...[
-                      const SizedBox(height: 24),
-                      _buildAndroidAppDownloadBanner(context),
-                    ],
                   ],
                 ),
               ),

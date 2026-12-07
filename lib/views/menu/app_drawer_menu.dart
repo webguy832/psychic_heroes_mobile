@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/external_link_helper.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/home_provider.dart';
 import '../../providers/user_provider.dart';
@@ -138,9 +140,23 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              children: isAdvisor
-                  ? _buildAdvisorMenuItems(context, nav, auth.isLoggedIn)
-                  : _buildCustomerMenuItems(context, nav, homeProv, auth.isLoggedIn),
+              children: [
+                ...(isAdvisor
+                    ? _buildAdvisorMenuItems(context, nav, auth.isLoggedIn)
+                    : _buildCustomerMenuItems(context, nav, homeProv, auth.isLoggedIn)),
+                if (kIsWeb)
+                  _buildDrawerTile(
+                    icon: Icons.android_rounded,
+                    title: "Download Android App",
+                    badgeText: "APK",
+                    onTap: () {
+                      Navigator.pop(context);
+                      openExternalUrl(
+                        'https://github.com/webguy832/psychic_heroes_mobile/releases/latest/download/PsychicHeroes.apk',
+                      );
+                    },
+                  ),
+              ],
             ),
           ),
 
