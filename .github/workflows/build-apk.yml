@@ -15,6 +15,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -43,11 +45,22 @@ jobs:
         run: flutter pub get
 
       - name: Build Release APK
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk PsychicHeroes.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: psychic-heroes-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: PsychicHeroes.apk
           retention-days: 30
+
+      - name: Publish APK to Latest GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: PsychicHeroes Android APK (Latest)
+          body: Direct Android APK download for PsychicHeroes Mobile.
+          files: PsychicHeroes.apk
+          make_latest: true
