@@ -553,8 +553,9 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
     double? minLiveRate;
     double? minTextRate;
     for (final adv in advisors) {
-      if (adv.ratePerMinute > 0 && (minLiveRate == null || adv.ratePerMinute < minLiveRate)) {
-        minLiveRate = adv.ratePerMinute;
+      final liveRate = adv.offeredFee > 0 ? adv.offeredFee : (adv.fee > 0 ? adv.fee : adv.pricePerMinute);
+      if (liveRate > 0 && (minLiveRate == null || liveRate < minLiveRate)) {
+        minLiveRate = liveRate;
       }
       final tFee = adv.textReadingFee ?? 0.0;
       if (tFee > 0 && (minTextRate == null || tFee < minTextRate)) {
