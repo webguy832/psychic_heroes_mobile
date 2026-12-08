@@ -201,4 +201,17 @@ class AdvisorService {
       return [];
     }
   }
+
+  /// Updates advisor pricing & enabled communication styles via api/advisor/set-fee
+  Future<bool> updateAdvisorPricing(Map<String, dynamic> payload) async {
+    try {
+      final response = await ApiClient.post("api/advisor/set-fee", body: payload);
+      if (response is Map<String, dynamic>) {
+        return response['success'] != false;
+      }
+      return response != null;
+    } catch (_) {
+      return false;
+    }
+  }
 }
