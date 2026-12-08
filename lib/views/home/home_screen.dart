@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_styles.dart';
 import '../../core/utils/external_link_helper.dart';
+import '../shared/ios_install_dialog.dart';
 import '../../models/advisor_model.dart';
 import '../../providers/home_provider.dart';
 import '../../providers/navigation_provider.dart';
@@ -1071,9 +1072,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildAndroidAppDownloadBanner(BuildContext context) {
-    const apkDownloadUrl =
-        'https://github.com/webguy832/psychic_heroes_mobile/releases/latest/download/PsychicHeroes.apk';
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -1093,63 +1091,92 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.accentGold.withOpacity(0.16),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.android_rounded, color: AppColors.accentGold, size: 28),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.accentGold.withOpacity(0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.install_mobile_rounded, color: AppColors.accentGold, size: 24),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Get the PsychicHeroes Mobile App",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      "Download Android APK or install on iPhone (iOS).",
+                      style: TextStyle(
+                        color: Color(0xFFE2E8F0),
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Get the Android App",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    final opened = openExternalUrl(kAndroidApkDownloadUrl);
+                    if (!opened && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Unable to open download link.')),
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accentGold,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 0,
+                  ),
+                  icon: const Icon(Icons.android_rounded, size: 18),
+                  label: const Text(
+                    "Android APK",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
                   ),
                 ),
-                SizedBox(height: 3),
-                Text(
-                  "Download the PsychicHeroes Android APK directly to your phone.",
-                  style: TextStyle(
-                    color: Color(0xFFE2E8F0),
-                    fontSize: 12,
-                    height: 1.35,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => showIosInstallDialog(context),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide(color: Colors.white.withOpacity(0.45)),
+                    backgroundColor: Colors.white.withOpacity(0.1),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.apple, size: 18),
+                  label: const Text(
+                    "iPhone / IPA",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          ElevatedButton.icon(
-            onPressed: () {
-              final opened = openExternalUrl(apkDownloadUrl);
-              if (!opened && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Unable to open download link.')),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accentGold,
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              elevation: 0,
-            ),
-            icon: const Icon(Icons.download_rounded, size: 17),
-            label: const Text(
-              "APK",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            ),
+              ),
+            ],
           ),
         ],
       ),
