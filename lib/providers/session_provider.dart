@@ -310,7 +310,7 @@ class SessionProvider extends ChangeNotifier {
     required String advisorId,
     required String advisorName,
     required SessionType type,
-    double ratePerMinute = 0.49,
+    double ratePerMinute = 0.0,
     int freeMinutes = 0,
     double userBalance = 0.0,
   }) async {
@@ -444,7 +444,7 @@ class SessionProvider extends ChangeNotifier {
     String clientId = "client",
     String clientName = "Client",
     SessionType type = SessionType.chat,
-    double ratePerMinute = 0.49,
+    double ratePerMinute = 0.0,
   }) {
     initiateSessionRequest(
       clientId: clientId,

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
+import '../../providers/session_provider.dart';
 import '../../providers/user_provider.dart';
 import '../shared/app_footer_widget.dart';
 import '../shared/notification_bell_button.dart';
@@ -64,12 +65,13 @@ class _WalletScreenState extends State<WalletScreen> {
   @override
   Widget build(BuildContext context) {
     final userProv = Provider.of<UserProvider>(context);
+    final sessionProv = Provider.of<SessionProvider>(context);
     final isAdvisor = userProv.isAdvisor;
     final summary = userProv.walletSummary ??
         UserWalletSummary(
           balance: userProv.userBalance,
           minBalance: userProv.freeMinutes.toDouble(),
-          ratePerMin: isAdvisor ? 0.49 : 0.0,
+          ratePerMin: isAdvisor ? sessionProv.advisorBaseRate : 0.0,
           updatedAt: DateTime.now().toIso8601String(),
         );
 
@@ -624,7 +626,10 @@ class _WalletScreenState extends State<WalletScreen> {
 
   // Card 3: Rate / Min
   Widget _buildRateCard(UserWalletSummary summary, bool isAdvisor) {
-    final displayRate = summary.ratePerMin > 0 ? summary.ratePerMin : (isAdvisor ? 0.49 : 0.0);
+    final sessionRate = Provider.of<SessionProvider>(context, listen: false).advisorBaseRate;
+    final displayRate = summary.ratePerMin > 0
+        ? summary.ratePerMin
+        : (isAdvisor && sessionRate > 0 ? sessionRate : 0.0);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -652,7 +657,9 @@ class _WalletScreenState extends State<WalletScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            "\$ ${displayRate.toStringAsFixed(2)}${isAdvisor ? ' / min' : ''}",
+            displayRate > 0
+                ? "\$ ${displayRate.toStringAsFixed(2)}${isAdvisor ? ' / min' : ''}"
+                : "—",
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,

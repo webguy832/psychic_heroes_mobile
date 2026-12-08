@@ -39,10 +39,37 @@ class UserService {
     return (bal as num).toDouble();
   }
 
+  double _extractAdvisorRate(Map<String, dynamic> details) {
+    final profile = (details['userProfile'] is Map<String, dynamic>)
+        ? details['userProfile'] as Map<String, dynamic>
+        : details;
+    final candidates = [
+      details['offeredFee'],
+      details['OfferedFee'],
+      details['fee'],
+      details['Fee'],
+      details['callRatePerMinute'],
+      details['pricePerMinute'],
+      profile['offeredFee'],
+      profile['OfferedFee'],
+      profile['fee'],
+      profile['Fee'],
+    ];
+    for (final raw in candidates) {
+      if (raw is num && raw > 0) return raw.toDouble();
+      if (raw != null) {
+        final parsed = double.tryParse(raw.toString());
+        if (parsed != null && parsed > 0) return parsed;
+      }
+    }
+    return 0.0;
+  }
+
   Future<UserWalletSummary?> getWalletSummary({bool isAdvisor = false}) async {
     final token = await StorageService.getToken();
     if (token == null || token.isEmpty) return null;
 
+    UserWalletSummary? summary;
     if (isAdvisor) {
       try {
         final response = await ApiClient.get(ApiEndpoints.advisorWalletSummary);
@@ -50,33 +77,52 @@ class UserService {
           final data = response.containsKey('data') && response['data'] is Map<String, dynamic>
               ? response['data']
               : response;
-          return UserWalletSummary.fromJson(data as Map<String, dynamic>);
+          summary = UserWalletSummary.fromJson(data as Map<String, dynamic>);
         }
       } catch (_) {}
     }
 
-    try {
-      final response = await ApiClient.get(ApiEndpoints.walletSummary);
-      if (response is Map<String, dynamic>) {
-        final data = response.containsKey('data') && response['data'] is Map<String, dynamic>
-            ? response['data']
-            : response;
-        return UserWalletSummary.fromJson(data as Map<String, dynamic>);
-      }
-      return null;
-    } catch (_) {
-      // If customer wallet summary fails, try advisor wallet summary
+    if (summary == null) {
       try {
-        final response = await ApiClient.get(ApiEndpoints.advisorWalletSummary);
+        final response = await ApiClient.get(ApiEndpoints.walletSummary);
         if (response is Map<String, dynamic>) {
           final data = response.containsKey('data') && response['data'] is Map<String, dynamic>
               ? response['data']
               : response;
-          return UserWalletSummary.fromJson(data as Map<String, dynamic>);
+          summary = UserWalletSummary.fromJson(data as Map<String, dynamic>);
+        }
+      } catch (_) {
+        // If customer wallet summary fails, try advisor wallet summary
+        try {
+          final response = await ApiClient.get(ApiEndpoints.advisorWalletSummary);
+          if (response is Map<String, dynamic>) {
+            final data = response.containsKey('data') && response['data'] is Map<String, dynamic>
+                ? response['data']
+                : response;
+            summary = UserWalletSummary.fromJson(data as Map<String, dynamic>);
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (summary != null && isAdvisor && summary.ratePerMin <= 0) {
+      try {
+        final advDetails = await ApiClient.get("api/advisor/GetAdvisorProfileDetails", requiresAuth: true);
+        if (advDetails is Map<String, dynamic>) {
+          final apiRate = _extractAdvisorRate(advDetails);
+          if (apiRate > 0) {
+            summary = UserWalletSummary(
+              balance: summary.balance,
+              minBalance: summary.minBalance,
+              ratePerMin: apiRate,
+              updatedAt: summary.updatedAt,
+            );
+          }
         }
       } catch (_) {}
-      return null;
     }
+
+    return summary;
   }
 
   Future<List<TransactionHistoryDto>> getTransactions({bool isAdvisor = false}) async {
