@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/stripe_native_helper.dart';
 import '../../core/utils/stripe_web_helper.dart';
 import '../../models/package_model.dart';
 import '../../models/user_model.dart';
@@ -348,20 +349,17 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
         }
         paymentIntentId = stripeRes['id']?.toString() ?? clientSecret.split('_secret_').first;
       } else {
-        final expiryParts = _cardExpiryController.text.trim().split('/');
-        final expMonth = int.tryParse(expiryParts[0]) ?? 1;
-        int expYear = int.tryParse(expiryParts.length > 1 ? expiryParts[1] : '30') ?? 30;
-        if (expYear < 100) expYear += 2000;
-
-        paymentIntentId = await _paymentService.confirmStripeCardPayment(
+        debugLines.add('STEP 2 -> StripeNativeHelper.presentPaymentSheet');
+        paymentIntentId = await StripeNativeHelper.presentPaymentSheet(
+          publishableKey: PaymentService.stripePublishableKey,
           clientSecret: clientSecret,
-          cardNumber: _cardNumberController.text,
-          expMonth: expMonth,
-          expYear: expYear,
-          cvc: _cardCvcController.text,
-          cardHolderName: _cardHolderController.text,
+          name: _cardHolderController.text.trim(),
           email: _existingBilling!.email ?? _emailController.text.trim(),
-          billingAddress: billingMap,
+          addressLine1: _existingBilling!.addressLine1,
+          city: _existingBilling!.city,
+          state: _existingBilling!.state,
+          postalCode: _existingBilling!.postalCode,
+          countryCode: safeCountryCode,
         );
       }
 
@@ -1262,126 +1260,31 @@ class _AddFundsScreenState extends State<AddFundsScreen> {
               child: HtmlElementView(viewType: _stripeCardViewType!),
             ),
           ] else ...[
-            // Card Number Field (Formatted 4242 4242 ...)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Card Number',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
-                ),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _cardNumberController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    CardNumberInputFormatter(),
-                  ],
-                  decoration: InputDecoration(
-                    hintText: '4242 4242 4242 4242',
-                    hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                    prefixIcon: const Icon(Icons.credit_card_rounded, color: Color(0xFF64748B)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                    filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF4E7E2A))),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.lock_outline_rounded, color: Color(0xFF4E7E2A), size: 20),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Card details will be entered securely in Stripe Checkout when you tap Pay below.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.35,
+                        color: Color(0xFF334155),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Card number is required.';
-                    final clean = v.replaceAll(' ', '');
-                    if (clean.length < 15 || clean.length > 16) return 'Enter a valid 16-digit card number.';
-                    return null;
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-
-            // Expiry & CVC in Row
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Expiration Date',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _cardExpiryController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          CardExpiryInputFormatter(),
-                        ],
-                        decoration: InputDecoration(
-                          hintText: 'MM/YY',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                          prefixIcon: const Icon(Icons.date_range_rounded, color: Color(0xFF64748B)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                          filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF4E7E2A))),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Expiry required.';
-                          if (!v.contains('/') || v.length < 5) return 'Use MM/YY.';
-                          final parts = v.split('/');
-                          final month = int.tryParse(parts[0]) ?? 0;
-                          if (month < 1 || month > 12) return 'Invalid month.';
-                          return null;
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Security Code (CVC)',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
-                      ),
-                      const SizedBox(height: 6),
-                      TextFormField(
-                        controller: _cardCvcController,
-                        keyboardType: TextInputType.number,
-                        obscureText: true,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(4),
-                        ],
-                        decoration: InputDecoration(
-                          hintText: 'CVC',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                          prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFF64748B)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                          filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE2E8F0))),
-                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF4E7E2A))),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'CVC required.';
-                          if (v.trim().length < 3) return '3-4 digits.';
-                          return null;
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
 
