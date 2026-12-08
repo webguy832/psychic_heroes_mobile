@@ -454,34 +454,7 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
 
   Widget _buildIncomingRequestsSection(BuildContext context, SessionProvider sessionProv) {
     if (sessionProv.incomingRequests.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 2)),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(color: Color(0xFFF3E8FF), shape: BoxShape.circle),
-              child: const Icon(Icons.notifications_active_outlined, color: AppColors.primary, size: 18),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                "Waiting for incoming user chat & call requests...",
-                style: TextStyle(fontSize: 13, color: Color(0xFF475569), fontWeight: FontWeight.w500),
-              ),
-            ),
-          ],
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     return Column(
