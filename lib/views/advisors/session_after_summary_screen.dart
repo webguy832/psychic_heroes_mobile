@@ -2,9 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../providers/navigation_provider.dart';
 import '../../providers/session_provider.dart';
 import '../main_navigation_screen.dart';
-import 'advisor_dashboard_screen.dart';
 
 class SessionAfterSummaryScreen extends StatefulWidget {
   final bool isAdvisorView;
@@ -70,20 +70,12 @@ class _SessionAfterSummaryScreenState extends State<SessionAfterSummaryScreen> {
     final sessionProv = Provider.of<SessionProvider>(context, listen: false);
     sessionProv.resetSession();
 
-    // Direct, infallible navigation to the dashboard matching web app parity
-    if (widget.isAdvisorView) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const AdvisorDashboardScreen()),
-        (route) => false,
-      );
-    } else {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
-        (route) => false,
-      );
-    }
+    Provider.of<NavigationProvider>(context, listen: false).setTab(0);
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+      (route) => false,
+    );
   }
 
   @override

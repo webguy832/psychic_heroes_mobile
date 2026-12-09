@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_styles.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/navigation_provider.dart';
 import '../../providers/user_provider.dart';
-import '../advisors/advisor_dashboard_screen.dart';
+import '../main_navigation_screen.dart';
 import '../shared/custom_button.dart';
 import '../shared/custom_text_field.dart';
 import '../shared/app_logo.dart';
@@ -74,14 +75,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         ),
       );
 
-      Navigator.pop(context);
-
-      if (role.contains('advisor') || role.contains('psychic')) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AdvisorDashboardScreen()),
-        );
-      }
+      Provider.of<NavigationProvider>(context, listen: false).setTab(0);
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+        (route) => false,
+      );
     } else if ((response.requiresConfirmation || response.isAlreadyLoggedIn) && !forceLogin && mounted) {
       _showDuplicateLoginModal();
     } else if (auth.errorMessage != null && mounted) {
