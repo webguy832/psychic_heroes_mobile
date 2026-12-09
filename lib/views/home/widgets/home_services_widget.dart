@@ -1,24 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_styles.dart';
+import '../../../providers/home_provider.dart';
 import '../../menu_pages/horoscopes_screen.dart';
-import '../../menu_pages/service_detail_screen.dart';
 
 class HomeServicesWidget extends StatelessWidget {
   const HomeServicesWidget({Key? key}) : super(key: key);
 
-  final List<Map<String, dynamic>> _services = const [
-    {'title': 'Psychic Reading', 'type': 'psychic', 'icon': Icons.auto_awesome_rounded, 'desc': 'Clairvoyant insights on life path & destiny'},
-    {'title': 'Tarot Card Reading', 'type': 'tarot', 'icon': Icons.style_rounded, 'desc': 'Deep guidance through mystical tarot spreads'},
-    {'title': 'Astrology & Horoscope', 'type': 'horoscopes', 'icon': Icons.brightness_7_rounded, 'desc': 'Natal chart & planetary transit analysis'},
-    {'title': 'Love & Relationships', 'type': 'love', 'icon': Icons.favorite_rounded, 'desc': 'Soulmate, twin flame & relationship clarity'},
-    {'title': 'Career & Money Insight', 'type': 'career', 'icon': Icons.account_balance_rounded, 'desc': 'Financial opportunities & career moves'},
-    {'title': 'Spiritual Healing', 'type': 'spiritual', 'icon': Icons.spa_rounded, 'desc': 'Energy cleansing & spirit guide connection'},
-    {'title': 'Dream & Numerology', 'type': 'dream', 'icon': Icons.nights_stay_rounded, 'desc': 'Uncover hidden dream symbols & numbers'},
-  ];
+  IconData _iconForCategory(String name) {
+    final lower = name.toLowerCase();
+    if (lower.contains('tarot')) return Icons.style_rounded;
+    if (lower.contains('horoscope') || lower.contains('astrology')) return Icons.brightness_7_rounded;
+    if (lower.contains('love') || lower.contains('relationship')) return Icons.favorite_rounded;
+    if (lower.contains('career') || lower.contains('financ')) return Icons.account_balance_rounded;
+    if (lower.contains('heal') || lower.contains('aura') || lower.contains('spiritual')) return Icons.spa_rounded;
+    if (lower.contains('dream')) return Icons.nights_stay_rounded;
+    return Icons.auto_awesome_rounded;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final home = Provider.of<HomeProvider>(context);
+    final categories = home.categories;
+
+    if (categories.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -31,16 +40,21 @@ class HomeServicesWidget extends StatelessWidget {
           height: 146,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: _services.length,
+            itemCount: categories.length,
             itemBuilder: (ctx, idx) {
-              final service = _services[idx];
-              final type = service['type'] as String;
+              final cat = categories[idx];
+              final cleanName = cat.name.trim();
+              final cleanDesc = (cat.description != null && cat.description!.trim().isNotEmpty)
+                  ? cat.description!.trim()
+                  : 'Connect with verified $cleanName specialists.';
+              final isHoroscope = cleanName.toLowerCase().contains('horoscope');
+
               return InkWell(
                 onTap: () {
-                  if (type == 'horoscopes') {
+                  if (isHoroscope) {
                     Navigator.push(context, MaterialPageRoute(builder: (_) => const HoroscopesScreen()));
                   } else {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(serviceType: type)));
+                    home.selectCategory(cat.id);
                   }
                 },
                 borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
@@ -51,7 +65,10 @@ class HomeServicesWidget extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(
+                      color: home.selectedCategoryId == cat.id ? AppColors.primary : const Color(0xFFE2E8F0),
+                      width: home.selectedCategoryId == cat.id ? 1.5 : 1,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.03),
@@ -69,18 +86,18 @@ class HomeServicesWidget extends StatelessWidget {
                           color: const Color(0xFFF3E8FF),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(service['icon'] as IconData, color: AppColors.primary, size: 22),
+                        child: Icon(_iconForCategory(cleanName), color: AppColors.primary, size: 22),
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        service['title'] as String,
+                        cleanName,
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        service['desc'] as String,
+                        cleanDesc,
                         style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5, height: 1.3),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

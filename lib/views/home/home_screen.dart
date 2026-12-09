@@ -573,12 +573,28 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: LoadingIndicator(message: "Finding top advisors..."),
                       ),
                     ] else if (displayedAdvisors.isEmpty) ...[
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 30),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 28),
                         child: Center(
-                          child: Text(
-                            "No advisors matching criteria",
-                            style: TextStyle(color: AppColors.textSecondaryLight),
+                          child: Column(
+                            children: [
+                              const Text(
+                                "No advisors matching criteria",
+                                style: TextStyle(color: AppColors.textSecondaryLight),
+                              ),
+                              if (_onlineOnly || home.selectedCategoryId != null || home.searchQuery.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                OutlinedButton.icon(
+                                  onPressed: () {
+                                    setState(() => _onlineOnly = false);
+                                    _searchController.clear();
+                                    home.clearFilters();
+                                  },
+                                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                                  label: const Text("Reset Filters"),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ),

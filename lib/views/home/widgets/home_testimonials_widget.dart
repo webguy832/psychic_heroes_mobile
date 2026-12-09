@@ -1,27 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_styles.dart';
+import '../../../providers/home_provider.dart';
 
 class HomeTestimonialsWidget extends StatelessWidget {
   const HomeTestimonialsWidget({Key? key}) : super(key: key);
 
-  final List<Map<String, String>> _reviews = const [
-    {
-      'client': 'Jessica M.',
-      'rating': '5.0',
-      'text': 'Psychic Serena was spot-on regarding my relationship! She gave me peace of mind when I needed it most.',
-      'advisor': 'Psychic Serena'
-    },
-    {
-      'client': 'David K.',
-      'rating': '5.0',
-      'text': 'Master Orion predicted my promotion timeline accurately. Highly recommended astrology reader!',
-      'advisor': 'Master Orion'
-    },
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final reviews = Provider.of<HomeProvider>(context).testimonials;
+    if (reviews.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -31,7 +23,8 @@ class HomeTestimonialsWidget extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Column(
-          children: _reviews.map((r) {
+          children: reviews.map((r) {
+            final ratingVal = (r['rating'] is num) ? (r['rating'] as num).round().clamp(1, 5) : 5;
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: AppStyles.paddingCard,
@@ -53,27 +46,32 @@ class HomeTestimonialsWidget extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(r['client']!, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                      Text(
+                        r['client']?.toString() ?? 'Verified Client',
+                        style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                      ),
                       Row(
-                        children: const [
-                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                          Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
-                        ],
+                        children: List.generate(
+                          ratingVal,
+                          (_) => const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 16),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "\"${r['text']!}\"",
-                    style: const TextStyle(color: Color(0xFF475569), fontSize: 13, fontStyle: FontStyle.italic, height: 1.4),
+                    '"${r['text']}"',
+                    style: const TextStyle(
+                      color: Color(0xFF475569),
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Reading with ${r['advisor']!}",
-                    style: const TextStyle(color: AppColors.primary, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    'Reading with ${r['advisor']}',
+                    style: const TextStyle(color: AppColors.primary, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
