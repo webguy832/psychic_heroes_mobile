@@ -43,12 +43,6 @@ jobs:
           # flutter_stripe requires MainActivity to extend FlutterFragmentActivity and MaterialComponents theme
           find android/app/src/main/kotlin -name "MainActivity.kt" -exec sed -i 's/io.flutter.embedding.android.FlutterActivity/io.flutter.embedding.android.FlutterFragmentActivity/g; s/: FlutterActivity()/: FlutterFragmentActivity()/g' {} +
           find android/app/src/main/res -name "styles.xml" -exec sed -i 's/@android:style\/Theme.Light.NoTitleBar/Theme.MaterialComponents.Light.NoActionBar/g; s/@android:style\/Theme.Black.NoTitleBar/Theme.MaterialComponents.DayNight.NoActionBar/g' {} +
-          # Exclude unavailable play-services-tapandpay transitive dependency from stripe_android
-          if [ -f android/build.gradle.kts ]; then
-            printf '\nsubprojects {\n    configurations.all {\n        exclude(group = "com.google.android.gms", module = "play-services-tapandpay")\n        exclude(group = "com.stripe", module = "stripe-android-issuing-push-provisioning")\n    }\n}\n' >> android/build.gradle.kts
-          elif [ -f android/build.gradle ]; then
-            printf "\nsubprojects {\n    configurations.all {\n        exclude group: 'com.google.android.gms', module: 'play-services-tapandpay'\n        exclude group: 'com.stripe', module: 'stripe-android-issuing-push-provisioning'\n    }\n}\n" >> android/build.gradle
-          fi
 
       - name: Install dependencies
         run: flutter pub get
