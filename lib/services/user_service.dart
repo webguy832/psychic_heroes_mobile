@@ -125,6 +125,19 @@ class UserService {
     return summary;
   }
 
+  List? _extractList(dynamic response) {
+    if (response is List) return response;
+    if (response is Map) {
+      if (response['data'] is List) return response['data'] as List;
+      if (response['items'] is List) return response['items'] as List;
+      if (response['data'] is Map && response['data']['items'] is List) {
+        return response['data']['items'] as List;
+      }
+      if (response['result'] is List) return response['result'] as List;
+    }
+    return null;
+  }
+
   Future<List<TransactionHistoryDto>> getTransactions({bool isAdvisor = false}) async {
     final token = await StorageService.getToken();
     if (token == null || token.isEmpty) return [];
@@ -132,43 +145,36 @@ class UserService {
     if (isAdvisor) {
       try {
         final response = await ApiClient.get(ApiEndpoints.advisorWalletTransactions);
-        final list = (response is List)
-            ? response
-            : (response is Map && response['data'] is List ? response['data'] : null);
+        final list = _extractList(response);
         if (list != null && list.isNotEmpty) {
-          return list.map((item) => TransactionHistoryDto.fromJson(item as Map<String, dynamic>)).toList();
+          return list.whereType<Map>().map((item) => TransactionHistoryDto.fromJson(Map<String, dynamic>.from(item))).toList();
         }
       } catch (_) {}
 
       // Also try earnings history
       try {
         final earnResp = await ApiClient.get(ApiEndpoints.advisorEarningsHistory);
-        final list = (earnResp is List)
-            ? earnResp
-            : (earnResp is Map && earnResp['data'] is List ? earnResp['data'] : null);
+        final list = _extractList(earnResp);
         if (list != null && list.isNotEmpty) {
-          return list.map((item) => TransactionHistoryDto.fromJson(item as Map<String, dynamic>)).toList();
+          return list.whereType<Map>().map((item) => TransactionHistoryDto.fromJson(Map<String, dynamic>.from(item))).toList();
         }
       } catch (_) {}
     }
 
     try {
       final response = await ApiClient.get(ApiEndpoints.walletTransactions);
-      if (response is List) {
-        return response.map((item) => TransactionHistoryDto.fromJson(item as Map<String, dynamic>)).toList();
-      } else if (response is Map<String, dynamic> && response['data'] is List) {
-        return (response['data'] as List).map((item) => TransactionHistoryDto.fromJson(item as Map<String, dynamic>)).toList();
+      final list = _extractList(response);
+      if (list != null) {
+        return list.whereType<Map>().map((item) => TransactionHistoryDto.fromJson(Map<String, dynamic>.from(item))).toList();
       }
       return [];
     } catch (_) {
       // If customer transactions fail or unauthorized, fallback to advisor transactions
       try {
         final response = await ApiClient.get(ApiEndpoints.advisorWalletTransactions);
-        final list = (response is List)
-            ? response
-            : (response is Map && response['data'] is List ? response['data'] : null);
+        final list = _extractList(response);
         if (list != null && list.isNotEmpty) {
-          return list.map((item) => TransactionHistoryDto.fromJson(item as Map<String, dynamic>)).toList();
+          return list.whereType<Map>().map((item) => TransactionHistoryDto.fromJson(Map<String, dynamic>.from(item))).toList();
         }
       } catch (_) {}
       return [];
@@ -236,7 +242,9 @@ class UserService {
                   typeKey: 'text',
                   duration: item['readingType'] == true ? 'Fast Track (1 hr)' : 'Regular (24 hrs)',
                   date: item['completedOn'] != null ? item['completedOn'].toString().split('T').first : 'Completed',
-                  cost: (item['price'] is num ? item['price'] : 9.99).toDouble(),
+                  cost: (item['price'] is num)
+                      ? (item['price'] as num).toDouble()
+                      : (double.tryParse(item['price']?.toString() ?? '0') ?? 0.0),
                   summary: item['finalReadingText'] ?? item['specQuestion'] ?? item['generalDescription'] ?? 'Completed Text Reading',
                   profilePhoto: item['advisorImage'] ?? item['photoUrl'],
                 ));

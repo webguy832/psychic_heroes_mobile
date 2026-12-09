@@ -9,6 +9,7 @@ import '../../core/utils/file_picker_helper.dart';
 import '../../models/advisor_model.dart';
 import '../../models/text_reading_model.dart';
 import '../../providers/user_provider.dart';
+import '../../services/advisor_service.dart';
 import '../../services/text_reading_service.dart';
 import '../menu_pages/add_funds_screen.dart';
 import '../menu_pages/reading_history_screen.dart';
@@ -29,6 +30,14 @@ class CustomerTextReadingScreen extends StatefulWidget {
 class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
   final _formKey = GlobalKey<FormState>();
   final _service = TextReadingService();
+  final _advisorService = AdvisorService();
+  AdvisorDto? _loadedAdvisor;
+
+  double get _regularPrice =>
+      _loadedAdvisor?.textReadingFee ?? widget.advisor.textReadingFee ?? 0.0;
+
+  double get _fastPrice =>
+      _loadedAdvisor?.speedupTextReadingFee ?? widget.advisor.speedupTextReadingFee ?? 0.0;
 
   // Controllers
   final _customerNameController = TextEditingController();
@@ -58,8 +67,18 @@ class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
   @override
   void initState() {
     super.initState();
+    _loadAdvisorDetails();
     _loadTextReadings();
     _startPolling();
+  }
+
+  Future<void> _loadAdvisorDetails() async {
+    try {
+      final adv = await _advisorService.getAdvisorById(_getAdvisorId());
+      if (mounted) {
+        setState(() => _loadedAdvisor = adv);
+      }
+    } catch (_) {}
   }
 
   @override
@@ -229,7 +248,17 @@ class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
 
     final userProv = Provider.of<UserProvider>(context, listen: false);
     final userScreenName = userProv.user?.screenName ?? userProv.user?.displayName ?? '';
-    final price = isFastTrack ? 19.99 : 9.99;
+    final price = isFastTrack ? _fastPrice : _regularPrice;
+
+    if (price <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This text reading tier is not configured for this advisor.'),
+          backgroundColor: AppColors.errorRed,
+        ),
+      );
+      return;
+    }
 
     if (userProv.userBalance < price) {
       _showRechargeDialog(price);
@@ -851,19 +880,29 @@ class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
                                   LayoutBuilder(
                                     builder: (context, constraints) {
                                       final isWide = constraints.maxWidth > 460;
+                                      final regLabel = _regularPrice > 0
+                                          ? "Regular Service \$${_regularPrice.toStringAsFixed(2)}"
+                                          : "Regular Service (N/A)";
+                                      final fastLabel = _fastPrice > 0
+                                          ? "Fast Service \$${_fastPrice.toStringAsFixed(2)}"
+                                          : "Fast Service (N/A)";
                                       final regularBtn = _buildSubmitTierButton(
-                                        title: "Regular Service \$9.99",
+                                        title: regLabel,
                                         subtitle: "WITHIN 24 HRS",
                                         color: const Color(0xFF2563EB),
                                         isLoading: _submittingType == 'regular',
-                                        onPressed: _submittingType != null ? null : () => _submitRequest(isFastTrack: false),
+                                        onPressed: (_submittingType != null || _regularPrice <= 0)
+                                            ? null
+                                            : () => _submitRequest(isFastTrack: false),
                                       );
                                       final fastBtn = _buildSubmitTierButton(
-                                        title: "Fast Service \$19.99",
+                                        title: fastLabel,
                                         subtitle: "WITHIN 1 HR",
                                         color: const Color(0xFF9333EA),
                                         isLoading: _submittingType == 'fast',
-                                        onPressed: _submittingType != null ? null : () => _submitRequest(isFastTrack: true),
+                                        onPressed: (_submittingType != null || _fastPrice <= 0)
+                                            ? null
+                                            : () => _submitRequest(isFastTrack: true),
                                       );
 
                                       if (isWide) {

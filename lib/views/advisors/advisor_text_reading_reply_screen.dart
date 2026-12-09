@@ -167,7 +167,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
 
   void _showFinalReadingCompletedDialog() {
     final clientName = _textReading?.customerName.isNotEmpty == true ? _textReading!.customerName : "Customer";
-    final priceStr = _textReading != null ? "\$${_textReading!.price.toStringAsFixed(2)}" : "\$9.99";
+    final priceStr = _textReading != null ? "\$${_textReading!.price.toStringAsFixed(2)}" : "—";
 
     showDialog(
       context: context,
