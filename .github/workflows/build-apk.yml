@@ -49,14 +49,24 @@ jobs:
 
       - name: Build Release APK
         run: |
-          flutter build apk --release
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee build_apk.log
           cp build/app/outputs/flutter-apk/app-release.apk PsychicHeroes.apk
+
+      - name: Publish Build Log on Failure
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-debug
+          name: Build Debug Log
+          body: Last Android APK build failure log.
+          files: build_apk.log
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: psychic-heroes-apk
-          path: PsychicHeroes.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
 
       - name: Publish APK to Latest GitHub Release
