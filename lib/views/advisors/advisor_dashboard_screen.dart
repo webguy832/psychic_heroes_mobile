@@ -13,6 +13,7 @@ import 'video_call_screen.dart';
 import 'voice_call_screen.dart';
 import 'advisor_text_readings_screen.dart';
 import 'advisor_premium_requests_screen.dart';
+import 'advisor_profile_setup_screen.dart';
 import '../../core/services/audio_service.dart';
 
 class AdvisorDashboardScreen extends StatefulWidget {
@@ -696,6 +697,22 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()),
+            ).then((_) => _loadDashboardData(silent: true));
+          },
+        ),
+        const SizedBox(height: 10),
+        _buildQuickToolCard(
+          icon: Icons.manage_accounts_rounded,
+          iconColor: AppColors.primary,
+          iconBg: const Color(0xFFF3E8FF),
+          title: "Profile & Rate Setup",
+          subtitle: "Update your advisor bio, qualifications & service pricing",
+          buttonLabel: "Edit Setup",
+          buttonColor: AppColors.primary,
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()),
             ).then((_) => _loadDashboardData(silent: true));
           },
         ),

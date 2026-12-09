@@ -214,4 +214,14 @@ class AdvisorService {
       return false;
     }
   }
+
+  /// Updates advisor public profile via PUT api/advisor/{id}
+  Future<bool> updateAdvisorProfile(String profileId, Map<String, dynamic> payload) async {
+    try {
+      final response = await ApiClient.put("api/advisor/$profileId", body: payload);
+      return response != null;
+    } catch (_) {
+      return false;
+    }
+  }
 }

@@ -14,8 +14,10 @@ import 'edit_profile_screen.dart';
 import 'billing_address_screen.dart';
 import 'notifications_screen.dart';
 import 'login_screen.dart';
+import '../advisors/advisor_profile_setup_screen.dart';
 import '../menu_pages/add_funds_screen.dart';
 import '../menu_pages/help_support_screen.dart';
+import '../menu_pages/my_services_screen.dart';
 import '../menu_pages/reading_history_screen.dart';
 import '../menu_pages/wallet_screen.dart';
 import '../menu_pages/settings_screen.dart';
@@ -277,6 +279,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 20),
 
             // Actions List (Fully connected to real pages)
+            if (isAdvisor) ...[
+              _buildProfileTile(
+                icon: Icons.manage_accounts_outlined,
+                title: "Advisor Profile & Rate Setup",
+                subtitle: "Configure bio, qualifications, channels & session rates",
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()),
+                ),
+              ),
+              _buildProfileTile(
+                icon: Icons.attach_money_rounded,
+                title: "My Services & Pricing Rates",
+                subtitle: "Manage per-minute & text reading pricing",
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MyServicesScreen()),
+                ),
+              ),
+            ],
             _buildProfileTile(
               icon: Icons.notifications_none_rounded,
               title: "Notifications",

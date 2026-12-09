@@ -167,11 +167,12 @@ class HomeProvider extends ChangeNotifier {
         final reviews = (results[i]['reviews'] as List?)?.whereType<AdvisorReviewDto>().toList() ?? [];
         final advName = topAdvisors[i].name;
         for (final rev in reviews) {
-          if (rev.comment.trim().isEmpty) continue;
+          final text = (rev.description ?? '').trim();
+          if (text.isEmpty) continue;
           collected.add({
             'client': rev.reviewerName.isNotEmpty ? rev.reviewerName : 'Verified Client',
             'rating': rev.rating > 0 ? rev.rating : 5.0,
-            'text': rev.comment.trim(),
+            'text': text,
             'advisor': advName,
           });
           if (collected.length >= 4) break;
