@@ -31,6 +31,8 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
   bool _isLoadingStats = true;
   Map<String, dynamic>? _advisorProfile;
   double _earningsToday = 0.0;
+  double _earningsThisWeek = 0.0;
+  double _liveBalance = 0.0;
   int _totalSessions = 0;
   int _totalReviews = 0;
   double _rating = 0.0;
@@ -78,6 +80,8 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
       final bookings = (results[2] as List<Map<String, dynamic>>?) ?? [];
 
       double earningsToday = _earningsToday;
+      double earningsThisWeek = _earningsThisWeek;
+      double liveBalance = _liveBalance;
       int totalSessions = _totalSessions;
       int totalReviews = _totalReviews;
       double rating = _rating;
@@ -88,6 +92,8 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         final quickStats = dashboard['quickStats'] as Map<String, dynamic>?;
         if (quickStats != null) {
           earningsToday = (quickStats['earningsToday'] as num?)?.toDouble() ?? 0.0;
+          earningsThisWeek = (quickStats['earningsThisWeek'] as num?)?.toDouble() ?? 0.0;
+          liveBalance = (quickStats['liveBalance'] as num?)?.toDouble() ?? 0.0;
           totalSessions = (quickStats['totalSessions'] as num?)?.toInt() ?? 0;
           totalReviews = (quickStats['totalReviews'] as num?)?.toInt() ?? 0;
           rating = (quickStats['rating'] as num?)?.toDouble() ?? 0.0;
@@ -108,6 +114,8 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
         setState(() {
           _advisorProfile = profile;
           _earningsToday = earningsToday;
+          _earningsThisWeek = earningsThisWeek;
+          _liveBalance = liveBalance;
           _totalSessions = totalSessions;
           _totalReviews = totalReviews;
           _rating = rating;
@@ -297,13 +305,8 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
 
               const SizedBox(height: 20),
 
-              // Overview Metrics Grid
-              const Text(
-                "Earnings & Metrics Overview",
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-              ),
-              const SizedBox(height: 10),
-              _buildMetricsGrid(sessionProv),
+              // Overview Metrics Grid (only shown when loading or when non-empty metrics exist)
+              _buildMetricsSection(sessionProv),
 
               const SizedBox(height: 22),
 
@@ -315,15 +318,15 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
               const SizedBox(height: 10),
               _buildQuickToolsGrid(context, sessionProv),
 
-              const SizedBox(height: 22),
-
-              // Recent Sessions History
-              const Text(
-                "Recent Client Sessions",
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-              ),
-              const SizedBox(height: 10),
-              _buildRecentSessionsList(),
+              if (_isLoadingStats || _recentBookings.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                const Text(
+                  "Recent Client Sessions",
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                ),
+                const SizedBox(height: 10),
+                _buildRecentSessionsList(),
+              ],
             ],
           ),
         ),
@@ -421,30 +424,30 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
                     style: const TextStyle(fontSize: 12.5, color: Color(0xFFE2E8F0), height: 1.35),
                   ),
                 ],
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.14),
-                        borderRadius: BorderRadius.circular(12),
+                if (!_isLoadingStats && _rating > 0) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.star_rounded, color: AppColors.accentGold, size: 14),
+                            const SizedBox(width: 4),
+                            Text(
+                              "$ratingLabel$reviewsSuffix${isVerified ? ' • Verified' : ''}",
+                              style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.star_rounded, color: AppColors.accentGold, size: 14),
-                          const SizedBox(width: 4),
-                          Text(
-                            _isLoadingStats
-                                ? "Loading..."
-                                : "$ratingLabel$reviewsSuffix${isVerified ? ' • Verified' : ''}",
-                            style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -560,68 +563,107 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
     );
   }
 
-  Widget _buildMetricsGrid(SessionProvider sessionProv) {
+  Widget _buildMetricsSection(SessionProvider sessionProv) {
+    if (_isLoadingStats) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      );
+    }
+
+    final cards = <Widget>[];
+    final double todayVal = sessionProv.totalEarningsToday;
+    if (todayVal > 0) {
+      cards.add(_buildMetricCard(
+        "Today Earnings",
+        "\$${todayVal.toStringAsFixed(2)}",
+        Icons.account_balance_wallet_rounded,
+        const Color(0xFF16A34A),
+        const Color(0xFFDCFCE7),
+      ));
+    } else if (_earningsThisWeek > 0) {
+      cards.add(_buildMetricCard(
+        "This Week Earnings",
+        "\$${_earningsThisWeek.toStringAsFixed(2)}",
+        Icons.account_balance_wallet_rounded,
+        const Color(0xFF16A34A),
+        const Color(0xFFDCFCE7),
+      ));
+    } else if (_liveBalance > 0) {
+      cards.add(_buildMetricCard(
+        "Available Balance",
+        "\$${_liveBalance.toStringAsFixed(2)}",
+        Icons.account_balance_wallet_rounded,
+        const Color(0xFF16A34A),
+        const Color(0xFFDCFCE7),
+      ));
+    }
+
+    if (sessionProv.completedSessionsToday > 0) {
+      cards.add(_buildMetricCard(
+        "Readings Done",
+        "${sessionProv.completedSessionsToday}",
+        Icons.auto_stories_rounded,
+        const Color(0xFFD97706),
+        const Color(0xFFFEF3C7),
+      ));
+    }
+
+    if (_rating > 0) {
+      cards.add(_buildMetricCard(
+        "Rating",
+        "${_rating.toStringAsFixed(1)} ★",
+        Icons.star_rounded,
+        const Color(0xFF0284C7),
+        const Color(0xFFE0F2FE),
+      ));
+    }
+
     final totalAttempts = _totalSessions + _missedOrCancelled;
-    final responseRateStr = totalAttempts > 0
-        ? "${((_totalSessions / totalAttempts) * 100).round()}%"
-        : "—";
-    final ratingStr = _rating > 0 ? "${_rating.toStringAsFixed(1)} ★" : "—";
+    if (_totalSessions > 0 && totalAttempts > 0) {
+      cards.add(_buildMetricCard(
+        "Response Rate",
+        "${((_totalSessions / totalAttempts) * 100).round()}%",
+        Icons.bolt_rounded,
+        AppColors.primary,
+        const Color(0xFFF3E8FF),
+      ));
+    }
+
+    if (cards.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final rows = <Widget>[];
+    for (int i = 0; i < cards.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: 10));
+      if (i + 1 < cards.length) {
+        rows.add(
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: cards[i]),
+                const SizedBox(width: 10),
+                Expanded(child: cards[i + 1]),
+              ],
+            ),
+          ),
+        );
+      } else {
+        rows.add(cards[i]);
+      }
+    }
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _buildMetricCard(
-                  "Today Earnings",
-                  _isLoadingStats ? "..." : "\$${sessionProv.totalEarningsToday.toStringAsFixed(2)}",
-                  Icons.account_balance_wallet_rounded,
-                  const Color(0xFF16A34A),
-                  const Color(0xFFDCFCE7),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildMetricCard(
-                  "Readings Done",
-                  _isLoadingStats ? "..." : "${sessionProv.completedSessionsToday}",
-                  Icons.auto_stories_rounded,
-                  const Color(0xFFD97706),
-                  const Color(0xFFFEF3C7),
-                ),
-              ),
-            ],
-          ),
+        const Text(
+          "Earnings & Metrics Overview",
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
         ),
         const SizedBox(height: 10),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _buildMetricCard(
-                  "Rating",
-                  _isLoadingStats ? "..." : ratingStr,
-                  Icons.star_rounded,
-                  const Color(0xFF0284C7),
-                  const Color(0xFFE0F2FE),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildMetricCard(
-                  "Response Rate",
-                  _isLoadingStats ? "..." : responseRateStr,
-                  Icons.bolt_rounded,
-                  AppColors.primary,
-                  const Color(0xFFF3E8FF),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ...rows,
       ],
     );
   }
