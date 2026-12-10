@@ -407,6 +407,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       _buildAndroidAppDownloadBanner(context),
                     ],
 
+                    const SizedBox(height: 16),
+
+                    // Find Your Favorite Advisor Card (above Staff Pick)
+                    _buildMatchingCard(home),
+
                     const SizedBox(height: 22),
 
                     // 4. Section 1: Staff Pick with Concentric Circle Icon (◎ Staff Pick 💎)
@@ -457,11 +462,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       _buildAdvisorsCollection(firstBatch),
 
                       const SizedBox(height: 20),
-
-                      // 6. In-Feed Engagement Card: Find Your Favorite Advisor / Palmistry Match
-                      _buildMatchingCard(home),
-
-                      const SizedBox(height: 16),
 
                       // In-Feed Engagement Card: Platinum Luxe Services
                       _buildLuxeBanner(context),
