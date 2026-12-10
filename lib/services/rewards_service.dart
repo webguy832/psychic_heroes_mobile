@@ -85,4 +85,70 @@ class RewardsService {
     if (res is Map) return Map<String, dynamic>.from(res);
     return null;
   }
+
+  Future<Map<String, dynamic>> tarotFlip(int cardIndex) async {
+    final res = await ApiClient.post(
+      ApiEndpoints.rewardsTarotFlip,
+      body: {},
+      queryParams: {'cardIndex': cardIndex.toString()},
+      requiresAuth: true,
+    );
+    if (res is Map<String, dynamic>) return res;
+    if (res is Map) return Map<String, dynamic>.from(res);
+    return {'success': false, 'message': 'Unexpected response from server.'};
+  }
+
+  Future<Map<String, dynamic>> submitMemoryMatch(int timeTakenSeconds) async {
+    final res = await ApiClient.post(
+      ApiEndpoints.rewardsMemoryMatch,
+      body: {},
+      queryParams: {'timeTaken': timeTakenSeconds.toString()},
+      requiresAuth: true,
+    );
+    if (res is Map<String, dynamic>) return res;
+    if (res is Map) return Map<String, dynamic>.from(res);
+    return {'success': false, 'message': 'Unexpected response from server.'};
+  }
+
+  Future<Map<String, dynamic>> convertPointsToMinutes(
+    int points, {
+    String serviceType = 'FreeChat',
+  }) async {
+    final res = await ApiClient.post(
+      ApiEndpoints.rewardsConvert,
+      body: {'points': points, 'serviceType': serviceType},
+      requiresAuth: true,
+    );
+    if (res is Map<String, dynamic>) return res;
+    if (res is Map) return Map<String, dynamic>.from(res);
+    return {'success': false, 'message': 'Unexpected response from server.'};
+  }
+
+  Future<List<Map<String, dynamic>>> getMyPasses() async {
+    final res = await ApiClient.get(ApiEndpoints.rewardsMyPasses, requiresAuth: true);
+    if (res is List) {
+      return res.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> usePass(String passCode) async {
+    final res = await ApiClient.post(
+      ApiEndpoints.rewardsUsePass,
+      body: {},
+      queryParams: {'passCode': passCode},
+      requiresAuth: true,
+    );
+    if (res is Map<String, dynamic>) return res;
+    if (res is Map) return Map<String, dynamic>.from(res);
+    return {'success': false, 'message': 'Unexpected response from server.'};
+  }
+
+  Future<List<Map<String, dynamic>>> getMyHistory() async {
+    final res = await ApiClient.get(ApiEndpoints.rewardsMyHistory, requiresAuth: true);
+    if (res is List) {
+      return res.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    return [];
+  }
 }

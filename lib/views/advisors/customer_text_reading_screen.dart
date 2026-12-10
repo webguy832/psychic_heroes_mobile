@@ -13,6 +13,7 @@ import '../../services/advisor_service.dart';
 import '../../services/text_reading_service.dart';
 import '../menu_pages/add_funds_screen.dart';
 import '../menu_pages/reading_history_screen.dart';
+import '../rewards/daily_rewards_screen.dart';
 import '../shared/notification_bell_button.dart';
 
 class CustomerTextReadingScreen extends StatefulWidget {
@@ -510,6 +511,18 @@ class _CustomerTextReadingScreenState extends State<CustomerTextReadingScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text("Cancel", style: TextStyle(color: Color(0xFF64748B))),
+          ),
+          TextButton.icon(
+            icon: const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.primary),
+            label: const Text("Redeem Points", style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const DailyRewardsScreen(initialTab: 6)),
+              );
+              _loadTextReadings();
+            },
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(

@@ -8,12 +8,14 @@ import '../models/user_model.dart';
 import '../models/notification_model.dart';
 import '../services/user_service.dart';
 import '../services/advisor_service.dart';
+import '../services/rewards_service.dart';
 import '../services/signalr_service.dart';
 import '../views/shared/notification_action_handler.dart';
 
 class UserProvider extends ChangeNotifier {
   final UserService _userService = UserService();
   final AdvisorService _advisorService = AdvisorService();
+  final RewardsService _rewardsService = RewardsService();
 
   UserModel? _user;
   String? _advisorProfileId;
@@ -152,6 +154,28 @@ class UserProvider extends ChangeNotifier {
           await StorageService.saveUser(_user!.toJson());
         }
       } catch (_) {}
+
+      // Sync real Karma Points, Streak & Tier from api/rewards/gamification-summary for customers
+      if (!isAdvisor) {
+        try {
+          final gam = await _rewardsService.getGamificationSummary();
+          if (gam != null) {
+            final gPts = gam['pointsBalance'];
+            final gStreak = gam['currentStreak'];
+            final gTier = gam['tierLevel'];
+            final gFreeMins = gam['totalAvailableFreeMinutes'];
+            _user = _user!.copyWith(
+              karmaPoints: gPts is num ? gPts.toInt() : _user!.karmaPoints,
+              streakCount: gStreak is num ? gStreak.toInt() : _user!.streakCount,
+              tierLevel: gTier?.toString() ?? _user!.tierLevel,
+              freeMinutes: (gFreeMins is num && gFreeMins.toInt() > _user!.freeMinutes)
+                  ? gFreeMins.toInt()
+                  : _user!.freeMinutes,
+            );
+            await StorageService.saveUser(_user!.toJson());
+          }
+        } catch (_) {}
+      }
 
       // If advisor, fetch and cache the true advisor profile GUID (matching web_angular_2025 GetAdvisorProfileDetails)
       String effectiveAdvProfileId = '';

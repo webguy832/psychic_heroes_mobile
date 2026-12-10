@@ -141,6 +141,12 @@ class ApiEndpoints {
   static const String rewardsSummary = "api/rewards/summary";
   static const String rewardsCatalog = "api/rewards/catalog";
   static const String rewardsRedeem = "api/rewards/redeem";
+  static const String rewardsTarotFlip = "api/rewards/tarot-flip";
+  static const String rewardsMemoryMatch = "api/rewards/memory-match";
+  static const String rewardsConvert = "api/rewards/convert";
+  static const String rewardsMyPasses = "api/rewards/my-passes";
+  static const String rewardsUsePass = "api/rewards/use-pass";
+  static const String rewardsMyHistory = "api/rewards/my-history";
   static const String referralOffers = "api/referral-offers/refferal-offers";
   static const String referralProgram = "api/referral/program";
 

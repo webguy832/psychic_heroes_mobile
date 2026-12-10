@@ -17,6 +17,7 @@ import 'advisors/premium_services_browse_screen.dart';
 import 'advisors/advisor_premium_requests_screen.dart';
 import 'shared/app_logo.dart';
 import 'shared/notification_bell_button.dart';
+import 'rewards/daily_rewards_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({Key? key}) : super(key: key);
@@ -163,6 +164,38 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ),
           ] else ...[
             if (!isAdvisor) ...[
+              // Karma Points Chip (customers only, matching web header)
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const DailyRewardsScreen(initialTab: 6)),
+                  );
+                },
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white30, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.auto_awesome_rounded, color: AppColors.accentGold, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        "${userProv.karmaPoints} Pts",
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+
               // Wallet Balance Badge (customers only)
               InkWell(
                 onTap: () {

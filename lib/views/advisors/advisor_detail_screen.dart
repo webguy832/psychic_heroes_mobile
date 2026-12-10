@@ -18,6 +18,7 @@ import 'video_call_screen.dart';
 import 'voice_call_screen.dart';
 import 'customer_text_reading_screen.dart';
 import '../shared/notification_bell_button.dart';
+import '../rewards/daily_rewards_screen.dart';
 import '../../core/services/audio_service.dart';
 
 class AdvisorDetailScreen extends StatefulWidget {
@@ -495,9 +496,31 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
               eligibility.freeMinutes > 0 ? "${eligibility.freeMinutes} Minutes FREE" : "None Available",
             ),
             _buildBillingRow("Your Wallet Balance", "\$${eligibility.userBalance.toStringAsFixed(2)}"),
+            _buildBillingRow(
+              "Karma Points",
+              "${Provider.of<UserProvider>(context, listen: false).karmaPoints} Pts",
+            ),
             if (eligibility.validSessionMinutes > 0)
               _buildBillingRow("Estimated Session Time", "~${eligibility.validSessionMinutes} mins"),
-            const SizedBox(height: 20),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const DailyRewardsScreen(initialTab: 6)),
+                  );
+                  if (mounted) _handleSessionAction(mode);
+                },
+                icon: const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.primary),
+                label: const Text(
+                  "Redeem Karma Points / Passes",
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.primary),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Container(
               width: double.infinity,
               height: 48,
