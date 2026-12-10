@@ -6,10 +6,36 @@ import '../models/notification_model.dart';
 
 class UserService {
   Future<UserModel> getUserProfile() async {
-    final response = await ApiClient.get(ApiEndpoints.userProfile);
-    if (response is Map<String, dynamic>) {
-      final userData = response.containsKey('data') ? response['data'] : response;
-      return UserModel.fromJson(userData as Map<String, dynamic>);
+    final results = await Future.wait([
+      ApiClient.get(ApiEndpoints.userProfile).catchError((_) => null),
+      ApiClient.get(ApiEndpoints.updateUserProfile).catchError((_) => null),
+    ]);
+
+    final Map<String, dynamic> merged = {};
+
+    final r0 = results[0];
+    if (r0 is Map<String, dynamic>) {
+      final d = r0.containsKey('data') && r0['data'] is Map<String, dynamic>
+          ? r0['data'] as Map<String, dynamic>
+          : r0;
+      merged.addAll(d);
+    }
+
+    final r1 = results[1];
+    if (r1 is Map<String, dynamic>) {
+      final d = r1.containsKey('data') && r1['data'] is Map<String, dynamic>
+          ? r1['data'] as Map<String, dynamic>
+          : r1;
+      for (final entry in d.entries) {
+        final v = entry.value;
+        if (v != null && v.toString().trim().isNotEmpty) {
+          merged[entry.key] = v;
+        }
+      }
+    }
+
+    if (merged.isNotEmpty) {
+      return UserModel.fromJson(merged);
     }
     throw Exception("Invalid user profile payload");
   }

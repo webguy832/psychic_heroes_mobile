@@ -77,14 +77,16 @@ class UserModel {
     final fName = data['firstName'] ?? data['FirstName'];
     final lName = data['lastName'] ?? data['LastName'];
 
-    // Address extraction (handles flat or nested address from Angular)
+    // Address extraction (handles flat, GetUserProfileDto, or nested address from Angular)
     final addr = data['address'] is Map ? data['address'] as Map<String, dynamic> : {};
-    final street = data['addressStreet'] ?? data['address_Street'] ?? data['AddressStreet'] ?? addr['street'];
-    final city = data['addressCity'] ?? data['address_City'] ?? data['AddressCity'] ?? addr['city'];
-    final state = data['addressState'] ?? data['address_State'] ?? data['AddressState'] ?? addr['state'];
-    final zip = data['addressZip'] ?? data['address_Zip'] ?? data['AddressZip'] ?? addr['zip'];
-    final country = data['addressCountry'] ?? data['address_Country'] ?? data['AddressCountry'] ?? data['country'] ?? addr['country'];
-    final phone = data['phoneNumber'] ?? data['phone'] ?? data['contact'] ?? data['address_Phone'] ?? data['AddressPhone'];
+    final street = data['addressStreet'] ?? data['address_Street'] ?? data['AddressStreet'] ?? data['street'] ?? data['Street'] ?? addr['street'];
+    final city = data['addressCity'] ?? data['address_City'] ?? data['AddressCity'] ?? data['city'] ?? data['City'] ?? addr['city'];
+    final state = data['addressState'] ?? data['address_State'] ?? data['AddressState'] ?? data['state'] ?? data['State'] ?? addr['state'];
+    final zip = data['addressZip'] ?? data['address_Zip'] ?? data['AddressZip'] ?? data['zipCode'] ?? data['ZipCode'] ?? addr['zip'];
+    final country = data['addressCountry'] ?? data['address_Country'] ?? data['AddressCountry'] ?? data['country'] ?? data['Country'] ?? addr['country'];
+    final phone = data['addressPhone'] ?? data['address_Phone'] ?? data['AddressPhone'] ?? data['phoneNumber'] ?? data['PhoneNumber'] ?? data['phone'] ?? data['contact'];
+    final rawDob = (data['dateOfBirth'] ?? data['dob'] ?? data['DateOfBirth'])?.toString();
+    final formattedDob = (rawDob != null && rawDob.contains('T')) ? rawDob.split('T').first : rawDob;
 
     return UserModel(
       id: data['id']?.toString() ?? data['userId']?.toString() ?? data['Id']?.toString() ?? '',
@@ -106,7 +108,7 @@ class UserModel {
           ? (data['currentStreak'] ?? data['streakCount'] ?? data['streak'] ?? 1).toInt() 
           : 1,
       tierLevel: data['tierLevel']?.toString() ?? data['TierLevel']?.toString() ?? "Member",
-      dateOfBirth: data['dateOfBirth'] ?? data['dob'] ?? data['DateOfBirth'],
+      dateOfBirth: formattedDob,
       gender: data['gender'] ?? data['Gender'],
       zodiacSign: data['zodiacSign'] ?? data['zodiac'] ?? data['ZodiacSign'],
       country: country?.toString(),

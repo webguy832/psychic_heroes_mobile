@@ -115,7 +115,20 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
       _experienceCtrl.text = _stripHtml((details['experienceAndQualifications'] ?? details['ExperienceAndQualifications'] ?? '').toString());
       _degreesCtrl.text = _stripHtml((details['degrees'] ?? details['Degrees'] ?? '').toString());
       _languageCtrl.text = _stripHtml((details['language'] ?? details['Language'] ?? '').toString());
-      _phoneCtrl.text = (details['phone1'] ?? details['Phone1'] ?? '').toString().trim();
+      final userProv = Provider.of<UserProvider>(context, listen: false);
+      final phoneCandidates = [
+        details['phone1'],
+        details['Phone1'],
+        details['phone2'],
+        details['Phone2'],
+        details['phoneNumber'],
+        details['PhoneNumber'],
+        userProv.user?.phoneNumber,
+        userProv.user?.addressPhone,
+      ];
+      _phoneCtrl.text = phoneCandidates
+          .map((e) => (e ?? '').toString().trim())
+          .firstWhere((s) => s.isNotEmpty && s != 'Not set', orElse: () => '');
 
       final fee = _parseDouble(details['fee'] ?? details['Fee']);
       final offeredFee = _parseDouble(details['offeredFee'] ?? details['OfferedFee']);

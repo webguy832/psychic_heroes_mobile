@@ -133,6 +133,8 @@ class UserProvider extends ChangeNotifier {
       final tier = (balanceSummary['tierLevel'] ?? apiUser.tierLevel);
 
       _user = apiUser.copyWith(
+        email: apiUser.email.isNotEmpty ? apiUser.email : (_user?.email ?? ''),
+        role: (apiUser.role != null && apiUser.role!.isNotEmpty) ? apiUser.role : _user?.role,
         walletBalance: (bal is num) ? bal.toDouble() : apiUser.walletBalance,
         freeMinutes: (freeMins is num) ? freeMins.toInt() : apiUser.freeMinutes,
         karmaPoints: (pts is num) ? pts.toInt() : apiUser.karmaPoints,
