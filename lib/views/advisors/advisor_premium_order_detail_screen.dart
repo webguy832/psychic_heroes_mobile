@@ -571,46 +571,56 @@ class _AdvisorPremiumOrderDetailScreenState extends State<AdvisorPremiumOrderDet
               },
             ),
 
-          // Composer
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                    decoration: InputDecoration(
-                      hintText: "Send message to customer...",
-                      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          // Composer (hidden when completed or cancelled)
+          if ((_request?.status.toLowerCase().trim() ?? '') != 'completed' &&
+              (_request?.status.toLowerCase().trim() ?? '') != 'cancelled')
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _messageController,
+                      style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: "Send message to customer...",
+                        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: AppColors.primary),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: AppColors.primary),
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: _isSendingMessage
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2))
-                      : const Icon(Icons.send_rounded, color: AppColors.primary),
-                  onPressed: _isSendingMessage ? null : _sendMessage,
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: _isSendingMessage
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2))
+                        : const Icon(Icons.send_rounded, color: AppColors.primary),
+                    onPressed: _isSendingMessage ? null : _sendMessage,
+                  ),
+                ],
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Text(
+                "This order is ${_request?.status.toLowerCase().trim()}. Messaging is closed.",
+                style: const TextStyle(color: Color(0xFF64748B), fontSize: 12, fontStyle: FontStyle.italic),
+              ),
             ),
-          ),
         ],
       ),
     );
