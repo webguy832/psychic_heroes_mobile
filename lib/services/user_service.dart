@@ -15,8 +15,25 @@ class UserService {
   }
 
   Future<bool> editProfile(Map<String, dynamic> updateDto) async {
-    final response = await ApiClient.post(ApiEndpoints.editProfile, body: updateDto);
-    return response != null;
+    final dob = (updateDto['dateOfBirth'] ?? '').toString().trim();
+    final payload = <String, dynamic>{
+      'screenName': updateDto['screenName'],
+      'firstName': updateDto['firstName'],
+      'lastName': updateDto['lastName'],
+      'gender': updateDto['gender'],
+      if (dob.isNotEmpty && dob != 'Not set') 'dateOfBirth': dob,
+      'addressStreet': updateDto['addressStreet'],
+      'addressCity': updateDto['addressCity'],
+      'addressState': updateDto['addressState'],
+      'addressZip': updateDto['addressZip'],
+      'addressCountry': updateDto['addressCountry'] ?? updateDto['country'],
+      'addressPhone': updateDto['addressPhone'] ?? updateDto['phoneNumber'],
+      'addressAltEmail': updateDto['addressAltEmail'] ?? updateDto['email'],
+      'userDescription': updateDto['userDescription'],
+      'isActive': true,
+    };
+    await ApiClient.put(ApiEndpoints.updateUserProfile, body: payload);
+    return true;
   }
 
   Future<Map<String, dynamic>> getUserBalanceSummary() async {

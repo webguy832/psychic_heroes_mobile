@@ -65,6 +65,7 @@ class ApiEndpoints {
   // User Endpoints
   static const String userProfile = "api/User/GetUserProfile";
   static const String editProfile = "api/User/EditProfile";
+  static const String updateUserProfile = "api/user/profile";
   static const String userBalance = "api/User/GetBalanceInQuery";
   static const String userNotifications = "api/User/notifications";
   static const String pendingNotifications = "api/User/pending-Notifications";

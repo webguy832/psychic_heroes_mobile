@@ -30,15 +30,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _bioController = TextEditingController();
 
   String _selectedGender = "Not specified";
-  String _selectedZodiac = "Aries";
   final _formKey = GlobalKey<FormState>();
 
   final List<String> _genders = ["Male", "Female", "Non-Binary", "Prefer Not to Say", "Not specified"];
-  final List<String> _zodiacSigns = [
-    "Aries", "Taurus", "Gemini", "Cancer",
-    "Leo", "Virgo", "Libra", "Scorpio",
-    "Sagittarius", "Capricorn", "Aquarius", "Pisces"
-  ];
 
   @override
   void initState() {
@@ -60,9 +54,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       if (user.gender != null && _genders.contains(user.gender)) {
         _selectedGender = user.gender!;
-      }
-      if (user.zodiacSign != null && _zodiacSigns.contains(user.zodiacSign)) {
-        _selectedZodiac = user.zodiacSign!;
       }
     }
   }
@@ -99,7 +90,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               phoneNumber: _phoneController.text.trim(),
               dateOfBirth: _dobController.text.trim(),
               gender: _selectedGender,
-              zodiacSign: _selectedZodiac,
               country: _countryController.text.trim(),
               addressStreet: _streetController.text.trim(),
               addressCity: _cityController.text.trim(),
@@ -119,7 +109,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               phoneNumber: _phoneController.text.trim(),
               dateOfBirth: _dobController.text.trim(),
               gender: _selectedGender,
-              zodiacSign: _selectedZodiac,
               country: _countryController.text.trim(),
               addressStreet: _streetController.text.trim(),
               addressCity: _cityController.text.trim(),
@@ -131,7 +120,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             );
 
       final success = await userProv.updateUserProfile(updatedUser);
-      if (mounted && success) {
+      if (!mounted) return;
+      if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Profile updated successfully!"),
@@ -139,6 +129,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         );
         Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(userProv.errorMessage ?? "Failed to update profile."),
+            backgroundColor: AppColors.errorRed,
+          ),
+        );
       }
     }
   }
@@ -272,44 +269,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
               const SizedBox(height: 16),
 
-              // Date of Birth & Zodiac Dropdown
-              Row(
-                children: [
-                  Expanded(
-                    child: CustomTextField(
-                      controller: _dobController,
-                      labelText: "Date of Birth (YYYY-MM-DD)",
-                      prefixIcon: Icons.cake_outlined,
-                    ),
+              // Date of Birth (YYYY-MM-DD)
+              GestureDetector(
+                onTap: () async {
+                  final initial = DateTime.tryParse(_dobController.text.trim()) ?? DateTime(1995, 1, 1);
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: initial,
+                    firstDate: DateTime(1920),
+                    lastDate: DateTime.now(),
+                  );
+                  if (picked != null) {
+                    _dobController.text =
+                        '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                  }
+                },
+                child: AbsorbPointer(
+                  child: CustomTextField(
+                    controller: _dobController,
+                    labelText: "Date of Birth (YYYY-MM-DD)",
+                    prefixIcon: Icons.cake_outlined,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: _selectedZodiac,
-                          isExpanded: true,
-                          dropdownColor: Colors.white,
-                          style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                          icon: const Icon(Icons.arrow_drop_down, color: AppColors.primary),
-                          items: _zodiacSigns.map((z) => DropdownMenuItem(
-                            value: z,
-                            child: Text(z),
-                          )).toList(),
-                          onChanged: (val) {
-                            if (val != null) setState(() => _selectedZodiac = val);
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
 
               const SizedBox(height: 16),
