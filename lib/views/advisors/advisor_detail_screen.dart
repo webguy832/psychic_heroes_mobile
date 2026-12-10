@@ -511,7 +511,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                     context,
                     MaterialPageRoute(builder: (_) => const DailyRewardsScreen(initialTab: 6)),
                   );
-                  if (mounted) _handleSessionAction(mode);
+                  if (mounted) _loadAllData();
                 },
                 icon: const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.primary),
                 label: const Text(
