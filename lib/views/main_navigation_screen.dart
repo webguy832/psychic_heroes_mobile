@@ -162,38 +162,40 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               ),
             ),
           ] else ...[
-            // Wallet Balance Badge
-            InkWell(
-              onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()));
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                margin: const EdgeInsets.symmetric(vertical: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.accentGold.withOpacity(0.6), width: 1),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.monetization_on_rounded, color: AppColors.accentGold, size: 17),
-                    const SizedBox(width: 4),
-                    Text(
-                      userProv.userBalance > 0 ? "\$${userProv.userBalance.toStringAsFixed(2)}" : "0",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12.5,
+            if (!isAdvisor) ...[
+              // Wallet Balance Badge (customers only)
+              InkWell(
+                onTap: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()));
+                },
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.accentGold.withOpacity(0.6), width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.monetization_on_rounded, color: AppColors.accentGold, size: 17),
+                      const SizedBox(width: 4),
+                      Text(
+                        userProv.userBalance > 0 ? "\$${userProv.userBalance.toStringAsFixed(2)}" : "0",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 4),
+              const SizedBox(width: 4),
+            ],
 
             // Notification Bell
             const NotificationBellButton(),
