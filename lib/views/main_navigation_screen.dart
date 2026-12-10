@@ -15,6 +15,7 @@ import 'menu_pages/reading_history_screen.dart';
 import 'menu_pages/wallet_screen.dart';
 import 'advisors/premium_services_browse_screen.dart';
 import 'advisors/advisor_premium_requests_screen.dart';
+import 'advisors/advisor_text_readings_screen.dart';
 import 'shared/app_logo.dart';
 import 'shared/notification_bell_button.dart';
 import 'rewards/daily_rewards_screen.dart';
@@ -59,7 +60,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ? const [
                 AdvisorDashboardScreen(),
                 AdvisorPremiumRequestsScreen(),
-                AdvisorMessagesScreen(),
+                AdvisorTextReadingsScreen(),
                 ReadingHistoryScreen(),
                 ProfileScreen(),
               ]
@@ -104,7 +105,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               icon: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const Icon(Icons.chat_bubble_outline_rounded),
+                  Icon(isAdvisor ? Icons.mail_outline_rounded : Icons.chat_bubble_outline_rounded),
                   if (userProv.unreadNotificationsCount > 0)
                     Positioned(
                       top: -2,
@@ -120,8 +121,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     ),
                 ],
               ),
-              activeIcon: const Icon(Icons.chat_bubble_rounded),
-              label: "Inbox",
+              activeIcon: Icon(isAdvisor ? Icons.mail_rounded : Icons.chat_bubble_rounded),
+              label: isAdvisor ? "Texts" : "Inbox",
             ),
             BottomNavigationBarItem(
               icon: Icon(isAdvisor ? Icons.history_outlined : Icons.style_outlined),
