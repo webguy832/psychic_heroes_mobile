@@ -10,6 +10,7 @@ import '../../providers/user_provider.dart';
 import '../../providers/navigation_provider.dart';
 import '../main_navigation_screen.dart';
 import '../advisors/advisor_dashboard_screen.dart';
+import '../advisors/advisor_profile_setup_screen.dart';
 import '../advisors/advisor_text_readings_screen.dart';
 import '../user/login_screen.dart';
 import '../user/profile_screen.dart';
@@ -510,11 +511,27 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         },
       ),
       _buildDrawerTile(
+        icon: Icons.manage_accounts_rounded,
+        title: "Profile & Rate Setup",
+        onTap: () {
+          Navigator.pop(context);
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()));
+        },
+      ),
+      _buildDrawerTile(
         icon: Icons.workspace_premium_rounded,
         title: "My Services & Rates",
         onTap: () {
           Navigator.pop(context);
           Navigator.push(context, MaterialPageRoute(builder: (_) => const MyServicesScreen()));
+        },
+      ),
+      _buildDrawerTile(
+        icon: Icons.account_balance_wallet_rounded,
+        title: "My Wallet & Transactions",
+        onTap: () {
+          Navigator.pop(context);
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()));
         },
       ),
       _buildDrawerTile(
@@ -539,6 +556,14 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         onTap: () {
           Navigator.pop(context);
           Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+        },
+      ),
+      _buildDrawerTile(
+        icon: Icons.location_on_rounded,
+        title: "Billing Addresses",
+        onTap: () {
+          Navigator.pop(context);
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const BillingAddressScreen()));
         },
       ),
       _buildDrawerTile(

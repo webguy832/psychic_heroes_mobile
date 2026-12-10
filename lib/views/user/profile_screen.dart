@@ -11,16 +11,9 @@ import '../main_navigation_screen.dart';
 import '../shared/loading_indicator.dart';
 import '../shared/notification_bell_button.dart';
 import 'edit_profile_screen.dart';
-import 'billing_address_screen.dart';
-import 'notifications_screen.dart';
 import 'login_screen.dart';
 import '../advisors/advisor_profile_setup_screen.dart';
-import '../menu_pages/add_funds_screen.dart';
-import '../menu_pages/help_support_screen.dart';
 import '../menu_pages/my_services_screen.dart';
-import '../menu_pages/reading_history_screen.dart';
-import '../menu_pages/wallet_screen.dart';
-import '../menu_pages/settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -278,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             const SizedBox(height: 20),
 
-            // Actions List (Fully connected to real pages)
+            // Profile-only Actions
             if (isAdvisor) ...[
               _buildProfileTile(
                 icon: Icons.manage_accounts_outlined,
@@ -299,50 +292,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ],
-            _buildProfileTile(
-              icon: Icons.notifications_none_rounded,
-              title: "Notifications",
-              subtitle: "Manage announcements & session updates",
-              badgeCount: userProv.unreadNotificationsCount,
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
-            ),
-            _buildProfileTile(
-              icon: Icons.account_balance_wallet_outlined,
-              title: "My Wallet & Transactions",
-              subtitle: "View real statements & balance breakdown",
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen())),
-            ),
-            if (!isAdvisor)
-              _buildProfileTile(
-                icon: Icons.add_card_rounded,
-                title: "Add Funds / Recharge",
-                subtitle: "Top up wallet balance for psychic sessions",
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddFundsScreen())),
-              ),
-            _buildProfileTile(
-              icon: Icons.history_edu_rounded,
-              title: "Reading & Session History",
-              subtitle: "View past chat, voice, and video consultations",
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingHistoryScreen())),
-            ),
-            _buildProfileTile(
-              icon: Icons.location_on_outlined,
-              title: "Billing Addresses",
-              subtitle: "Saved billing and contact locations",
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BillingAddressScreen())),
-            ),
-            _buildProfileTile(
-              icon: Icons.settings_outlined,
-              title: "Settings & Preferences",
-              subtitle: "Notification settings, account privacy & security",
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
-            ),
-            _buildProfileTile(
-              icon: Icons.help_outline_rounded,
-              title: "Help & Support",
-              subtitle: "Contact support, FAQ, & disputes",
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpSupportScreen())),
-            ),
 
             const SizedBox(height: 24),
             
