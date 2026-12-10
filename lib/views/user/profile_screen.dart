@@ -13,6 +13,7 @@ import '../shared/notification_bell_button.dart';
 import 'edit_profile_screen.dart';
 import 'login_screen.dart';
 import '../advisors/advisor_profile_setup_screen.dart';
+import '../rewards/daily_rewards_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -173,19 +174,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(color: Color(0xFFF1F5F9)),
                   const SizedBox(height: 12),
                   
-                  // Balance & Points Stats (4 Dynamic items matching Angular)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildStatItem("Wallet Balance", "\$${userProv.userBalance.toStringAsFixed(2)}", const Color(0xFF16A34A)),
-                      Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
-                      _buildStatItem("Free Minutes", "${user?.freeMinutes ?? 0} Mins", const Color(0xFF2563EB)),
-                      Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
-                      _buildStatItem("Karma Points", "${user?.karmaPoints ?? 0} Pts", const Color(0xFFB45309)),
-                      Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
-                      _buildStatItem("Tier", user?.tierLevel ?? "Member", AppColors.primary),
-                    ],
-                  ),
+                  // Balance & Points Stats (Advisors only see Wallet/Earnings Balance; Customers see Free Minutes, Karma Points & Tier)
+                  if (isAdvisor)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildStatItem("Wallet Balance", "\$${userProv.userBalance.toStringAsFixed(2)}", const Color(0xFF16A34A)),
+                      ],
+                    )
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildStatItem("Wallet Balance", "\$${userProv.userBalance.toStringAsFixed(2)}", const Color(0xFF16A34A)),
+                        Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
+                        _buildStatItem("Free Minutes", "${userProv.freeMinutes} Mins", const Color(0xFF2563EB)),
+                        Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
+                        InkWell(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const DailyRewardsScreen(initialTab: 6)),
+                            );
+                          },
+                          child: _buildStatItem("Karma Points", "${userProv.karmaPoints} Pts", const Color(0xFFB45309)),
+                        ),
+                        Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
+                        _buildStatItem("Tier", user?.tierLevel ?? "Member", AppColors.primary),
+                      ],
+                    ),
                 ],
               ),
             ),
