@@ -70,7 +70,7 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
       final results = await Future.wait([
         _advisorService.getAdvisorDashboard(advisorProfileId: profileId),
         _advisorService.getAdvisorProfileDetails(),
-        _advisorService.getAdvisorBookingsHistory(page: 1, pageSize: 10),
+        _advisorService.getAdvisorBookingsHistory(page: 1, pageSize: 5),
       ]);
 
       if (!mounted) return;
@@ -908,7 +908,7 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
     }
 
     return Column(
-      children: _recentBookings.take(10).map((b) {
+      children: _recentBookings.take(5).map((b) {
         final clientName = (b['clientDisplayName']?.toString().isNotEmpty == true)
             ? b['clientDisplayName'].toString()
             : "Client";
