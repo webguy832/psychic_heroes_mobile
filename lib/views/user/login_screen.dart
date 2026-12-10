@@ -28,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   final _formKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
   bool _otpSent = false;
+  String _selectedCountryCode = '+1';
 
   @override
   void initState() {
@@ -45,13 +46,68 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     super.dispose();
   }
 
+  String _buildFullPhone() {
+    final raw = _phoneController.text.trim().replaceAll(RegExp(r'\s+'), '');
+    if (raw.isEmpty) return '';
+    return raw.startsWith('+') ? raw : '$_selectedCountryCode$raw';
+  }
+
+  Future<void> _handleSendOtp() async {
+    final fullPhone = _buildFullPhone();
+    if (fullPhone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter your mobile phone number."),
+          backgroundColor: AppColors.errorRed,
+        ),
+      );
+      return;
+    }
+
+    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final res = await auth.requestPhoneOtp(fullPhone);
+    if (!mounted) return;
+
+    final ok = res['success'] != false && res['status'] != 'error';
+    if (ok) {
+      setState(() => _otpSent = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res['message']?.toString() ?? "Verification code sent to $fullPhone"),
+          backgroundColor: AppColors.successGreen,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res['message']?.toString() ?? "Failed to send OTP."),
+          backgroundColor: AppColors.errorRed,
+        ),
+      );
+    }
+  }
+
   void _handleLogin({bool forceLogin = false}) async {
     if (_tabController.index == 0 && !_formKey.currentState!.validate()) return;
+    if (_tabController.index == 1) {
+      if (_buildFullPhone().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please enter your mobile phone number."), backgroundColor: AppColors.errorRed),
+        );
+        return;
+      }
+      if (_otpController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Please enter the 6-digit OTP code."), backgroundColor: AppColors.errorRed),
+        );
+        return;
+      }
+    }
 
     final auth = Provider.of<AuthProvider>(context, listen: false);
     final emailOrPhone = _tabController.index == 0
         ? _emailController.text.trim()
-        : _phoneController.text.trim();
+        : _buildFullPhone();
     final password = _tabController.index == 0 ? _passwordController.text.trim() : null;
     final otp = _tabController.index == 1 ? _otpController.text.trim() : null;
 
@@ -296,11 +352,44 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              CustomTextField(
-                                controller: _phoneController,
-                                labelText: "Mobile Phone Number",
-                                prefixIcon: Icons.phone_android_rounded,
-                                keyboardType: TextInputType.phone,
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    width: 96,
+                                    child: DropdownButtonFormField<String>(
+                                      value: _selectedCountryCode,
+                                      decoration: InputDecoration(
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                                        filled: true,
+                                        fillColor: const Color(0xFFF8FAFC),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                        ),
+                                      ),
+                                      items: const ['+1', '+91', '+44', '+61', '+971']
+                                          .map((c) => DropdownMenuItem(value: c, child: Text(c, style: TextStyle(fontWeight: FontWeight.w600))))
+                                          .toList(),
+                                      onChanged: (v) {
+                                        if (v != null) setState(() => _selectedCountryCode = v);
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: CustomTextField(
+                                      controller: _phoneController,
+                                      labelText: "Mobile Phone Number",
+                                      prefixIcon: Icons.phone_android_rounded,
+                                      keyboardType: TextInputType.phone,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 12),
                               if (_otpSent) ...[
@@ -310,30 +399,22 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                   prefixIcon: Icons.pin_outlined,
                                   keyboardType: TextInputType.number,
                                 ),
-                                const SizedBox(height: 12),
-                              ] else ...[
+                                const SizedBox(height: 6),
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.accentGold,
-                                      foregroundColor: AppColors.primary,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                    ),
-                                    onPressed: () => setState(() => _otpSent = true),
-                                    child: const Text("Get OTP", style: TextStyle(fontWeight: FontWeight.bold)),
+                                  child: TextButton(
+                                    onPressed: auth.isLoading ? null : _handleSendOtp,
+                                    child: const Text("Resend OTP"),
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
                               CustomButton(
                                 text: _otpSent ? "Verify & Sign In" : "Send Verification OTP",
                                 isLoading: auth.isLoading,
                                 onPressed: () {
                                   if (!_otpSent) {
-                                    setState(() => _otpSent = true);
+                                    _handleSendOtp();
                                   } else {
                                     _handleLogin();
                                   }

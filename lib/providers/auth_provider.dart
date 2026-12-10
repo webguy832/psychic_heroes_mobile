@@ -72,6 +72,25 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<Map<String, dynamic>> requestPhoneOtp(String phone) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final res = await _authService.requestPhoneSignInOtp(phone);
+      _isLoading = false;
+      notifyListeners();
+      return res;
+    } catch (e) {
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      _errorMessage = msg;
+      _isLoading = false;
+      notifyListeners();
+      return {'success': false, 'message': msg};
+    }
+  }
+
   Future<Map<String, dynamic>> sendMemberLeadOtp(String name, String email, String phone) async {
     _isLoading = true;
     _errorMessage = null;
