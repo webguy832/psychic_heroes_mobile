@@ -458,12 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                       const SizedBox(height: 20),
 
-                      // 5. In-Feed Engagement Card 1: 5-Star Rating Card (Pocket Insight Architecture)
-                      _buildRateUsCard(),
-
-                      const SizedBox(height: 16),
-
-                      // 6. In-Feed Engagement Card 2: Find Your Favorite Advisor / Palmistry Match
+                      // 6. In-Feed Engagement Card: Find Your Favorite Advisor / Palmistry Match
                       _buildMatchingCard(home),
 
                       const SizedBox(height: 16),
@@ -672,84 +667,6 @@ class _HomeScreenState extends State<HomeScreen> {
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.card_giftcard_rounded, color: AppColors.accentGold, size: 36),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Pocket Insight 5-Star Rating Card (rendered in light pastel/gold Psychic Heroes theme, not black)
-  Widget _buildRateUsCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF7),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEFE2CD), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Mystical Stars Icon
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.auto_awesome_rounded, color: Color(0xFFD97706), size: 32),
-          ),
-          const SizedBox(width: 14),
-
-          // Rating Text & Button
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "We really appreciate if you give Psychic Heroes a 5-star rating and leave a good review.",
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textPrimaryLight,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Thank you for your rating and love!"),
-                        backgroundColor: AppColors.ctaGreen,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.thumb_up_alt_rounded, size: 14, color: Colors.white),
-                  label: const Text(
-                    "Rate us",
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
