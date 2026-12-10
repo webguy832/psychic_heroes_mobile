@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_styles.dart';
+import '../../rewards/daily_rewards_screen.dart';
 
 class HomeGamificationWidget extends StatelessWidget {
   const HomeGamificationWidget({Key? key}) : super(key: key);
@@ -53,13 +54,15 @@ class HomeGamificationWidget extends StatelessWidget {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                   icon: const Icon(Icons.rotate_right_rounded, size: 18),
                   label: const Text("Spin Wheel", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Spinning Daily Reward Wheel... You won 50 Karma Points!"), backgroundColor: AppColors.successGreen),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const DailyRewardsScreen(initialTab: 0)),
                     );
                   },
                 ),
@@ -68,13 +71,16 @@ class HomeGamificationWidget extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.accentGold,
+                    side: const BorderSide(color: AppColors.accentGold),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                   icon: const Icon(Icons.remove_red_eye_rounded, size: 18),
                   label: const Text("Crystal Ball", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Crystal Ball Reading: Great clarity and joy are heading your way."), backgroundColor: AppColors.accentGold),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const DailyRewardsScreen(initialTab: 1)),
                     );
                   },
                 ),

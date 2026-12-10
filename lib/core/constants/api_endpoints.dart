@@ -132,6 +132,12 @@ class ApiEndpoints {
   static const String helpSupportThread = "api/help/support/thread";
   static const String contactUsAddRequest = "api/ContactUs/add-request";
 
+  // Gamification & Rewards Endpoints (Matching web_angular_2025 RewardsApi)
+  static const String rewardsGamificationSummary = "api/rewards/gamification-summary";
+  static const String rewardsDailyCheckIn = "api/rewards/daily-checkin";
+  static const String rewardsSpinWheel = "api/rewards/spin-wheel";
+  static const String rewardsCrystalBall = "api/rewards/crystal-ball";
+
   /// Resolves image URLs for advisor photos, static banners, and uploads matching Angular web app
   static String resolveImageUrl(String? path) {
     if (path == null || path.trim().isEmpty) return '';
