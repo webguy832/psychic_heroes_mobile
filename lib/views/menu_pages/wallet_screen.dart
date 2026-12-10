@@ -18,6 +18,7 @@ class WalletScreen extends StatefulWidget {
 
 class _WalletScreenState extends State<WalletScreen> {
   String _selectedFilter = "all"; // "all", "credits", "debits"
+  int _visibleCount = 20;
 
   @override
   void initState() {
@@ -28,6 +29,9 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   void _loadData() {
+    if (mounted) {
+      setState(() => _visibleCount = 20);
+    }
     final userProv = Provider.of<UserProvider>(context, listen: false);
     userProv.loadWalletData();
   }
@@ -84,6 +88,7 @@ class _WalletScreenState extends State<WalletScreen> {
       if (_selectedFilter == "debits") return t.debit > 0 || _isFreeFee(t);
       return true;
     }).toList();
+    final visibleTxns = filteredTxns.take(_visibleCount).toList();
 
     final isLoading = userProv.isLoading && userProv.walletSummary == null;
 
@@ -301,7 +306,7 @@ class _WalletScreenState extends State<WalletScreen> {
                                         DataColumn(label: Text("Debit"), numeric: true),
                                         DataColumn(label: Text("Balance"), numeric: true),
                                       ],
-                                      rows: filteredTxns.map((t) {
+                                      rows: visibleTxns.map((t) {
                                         final isCredit = t.credit > 0;
                                         final isDebit = t.debit > 0;
                                         final isFree = _isFreeFee(t);
@@ -374,6 +379,28 @@ class _WalletScreenState extends State<WalletScreen> {
                                     ),
                                   ),
                                 ),
+                                if (filteredTxns.length > visibleTxns.length)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                                    child: Center(
+                                      child: OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: const Color(0xFF4F46E5),
+                                          side: const BorderSide(color: Color(0xFF4F46E5)),
+                                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                        onPressed: () {
+                                          setState(() => _visibleCount += 20);
+                                        },
+                                        icon: const Icon(Icons.expand_more_rounded, size: 18),
+                                        label: Text(
+                                          "Show More (${filteredTxns.length - visibleTxns.length} remaining)",
+                                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ],
                           ),
@@ -683,6 +710,7 @@ class _WalletScreenState extends State<WalletScreen> {
       onTap: () {
         setState(() {
           _selectedFilter = value;
+          _visibleCount = 20;
         });
       },
       borderRadius: BorderRadius.circular(20),
