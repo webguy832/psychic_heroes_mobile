@@ -72,6 +72,22 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
     return 0.0;
   }
 
+  String _stripHtml(String raw) {
+    if (raw.isEmpty) return '';
+    return raw
+        .replaceAll(RegExp(r'</p>|</div>|<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<[^>]*>'), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll(RegExp(r'[ \t]+'), ' ')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+  }
+
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
@@ -93,13 +109,13 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
       _rawProfile = Map<String, dynamic>.from(details);
       _profileId = (details['id'] ?? details['Id'] ?? '').toString();
 
-      _displayNameCtrl.text = (details['displayName'] ?? details['DisplayName'] ?? '').toString();
-      _briefDescCtrl.text = (details['briefDescription'] ?? details['BriefDescription'] ?? '').toString();
-      _aboutServicesCtrl.text = (details['aboutMyServices'] ?? details['AboutMyServices'] ?? '').toString();
-      _experienceCtrl.text = (details['experienceAndQualifications'] ?? details['ExperienceAndQualifications'] ?? '').toString();
-      _degreesCtrl.text = (details['degrees'] ?? details['Degrees'] ?? '').toString();
-      _languageCtrl.text = (details['language'] ?? details['Language'] ?? '').toString();
-      _phoneCtrl.text = (details['phone1'] ?? details['Phone1'] ?? '').toString();
+      _displayNameCtrl.text = _stripHtml((details['displayName'] ?? details['DisplayName'] ?? '').toString());
+      _briefDescCtrl.text = _stripHtml((details['briefDescription'] ?? details['BriefDescription'] ?? '').toString());
+      _aboutServicesCtrl.text = _stripHtml((details['aboutMyServices'] ?? details['AboutMyServices'] ?? '').toString());
+      _experienceCtrl.text = _stripHtml((details['experienceAndQualifications'] ?? details['ExperienceAndQualifications'] ?? '').toString());
+      _degreesCtrl.text = _stripHtml((details['degrees'] ?? details['Degrees'] ?? '').toString());
+      _languageCtrl.text = _stripHtml((details['language'] ?? details['Language'] ?? '').toString());
+      _phoneCtrl.text = (details['phone1'] ?? details['Phone1'] ?? '').toString().trim();
 
       final fee = _parseDouble(details['fee'] ?? details['Fee']);
       final offeredFee = _parseDouble(details['offeredFee'] ?? details['OfferedFee']);
@@ -146,12 +162,12 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
 
     final payload = Map<String, dynamic>.from(_rawProfile!);
     payload['id'] = _profileId;
-    payload['displayName'] = _displayNameCtrl.text.trim();
-    payload['briefDescription'] = _briefDescCtrl.text.trim();
-    payload['aboutMyServices'] = _aboutServicesCtrl.text.trim();
-    payload['experienceAndQualifications'] = _experienceCtrl.text.trim();
-    payload['degrees'] = _degreesCtrl.text.trim();
-    payload['language'] = _languageCtrl.text.trim();
+    payload['displayName'] = _stripHtml(_displayNameCtrl.text);
+    payload['briefDescription'] = _stripHtml(_briefDescCtrl.text);
+    payload['aboutMyServices'] = _stripHtml(_aboutServicesCtrl.text);
+    payload['experienceAndQualifications'] = _stripHtml(_experienceCtrl.text);
+    payload['degrees'] = _stripHtml(_degreesCtrl.text);
+    payload['language'] = _stripHtml(_languageCtrl.text);
     payload['phone1'] = _phoneCtrl.text.trim();
 
     final success = await _advisorService.updateAdvisorProfile(_profileId, payload);
