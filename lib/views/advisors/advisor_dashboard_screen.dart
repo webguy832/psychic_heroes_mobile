@@ -106,6 +106,9 @@ class _AdvisorDashboardScreenState extends State<AdvisorDashboardScreen> {
       }
 
       if (mounted) {
+        if (liveBalance > 0 && userProv.walletSummary == null) {
+          userProv.updateWalletBalance(liveBalance);
+        }
         final sessionProv = Provider.of<SessionProvider>(context, listen: false);
         sessionProv.syncAdvisorStats(
           earningsToday: earningsToday,

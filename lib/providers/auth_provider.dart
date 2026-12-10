@@ -54,7 +54,7 @@ class AuthProvider extends ChangeNotifier {
           'email': emailOrPhone.contains('@') ? emailOrPhone : '${emailOrPhone}@psychicheroes.com',
           'phoneNumber': emailOrPhone.contains('@') ? '' : emailOrPhone,
           'role': inferredRole,
-          'walletBalance': 25.00,
+          'walletBalance': 0.0,
         };
         await StorageService.saveUser(userMap);
         _isLoggedIn = true;
@@ -141,7 +141,7 @@ class AuthProvider extends ChangeNotifier {
           'email': email,
           'phoneNumber': phone,
           'role': res.userRole ?? 'USER',
-          'walletBalance': 25.00,
+          'walletBalance': 0.0,
         };
         await StorageService.saveUser(userMap);
         _isLoggedIn = true;

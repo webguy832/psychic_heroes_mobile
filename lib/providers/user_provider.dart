@@ -140,6 +140,19 @@ class UserProvider extends ChangeNotifier {
 
       await StorageService.saveUser(_user!.toJson());
 
+      // Load real wallet summary (especially for advisors so top bar & profile match WalletScreen)
+      try {
+        final summary = await _userService.getWalletSummary(isAdvisor: isAdvisor);
+        if (summary != null) {
+          _walletSummary = summary;
+          _user = _user!.copyWith(
+            walletBalance: summary.balance,
+            freeMinutes: summary.minBalance.toInt(),
+          );
+          await StorageService.saveUser(_user!.toJson());
+        }
+      } catch (_) {}
+
       // If advisor, fetch and cache the true advisor profile GUID (matching web_angular_2025 GetAdvisorProfileDetails)
       String effectiveAdvProfileId = '';
       if (isAdvisor) {

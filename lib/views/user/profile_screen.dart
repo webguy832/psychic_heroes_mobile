@@ -178,7 +178,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildStatItem("Wallet Balance", "\$${(user?.walletBalance ?? 0.0).toStringAsFixed(2)}", const Color(0xFF16A34A)),
+                      _buildStatItem("Wallet Balance", "\$${userProv.userBalance.toStringAsFixed(2)}", const Color(0xFF16A34A)),
                       Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
                       _buildStatItem("Free Minutes", "${user?.freeMinutes ?? 0} Mins", const Color(0xFF2563EB)),
                       Container(width: 1, height: 36, color: const Color(0xFFE2E8F0)),
