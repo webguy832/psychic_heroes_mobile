@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/constants/api_endpoints.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_styles.dart';
+import '../../core/network/api_client.dart';
 import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../advisors/session_after_summary_screen.dart';
@@ -26,6 +28,134 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<UserProvider>(context, listen: false).fetchReadingHistory();
     });
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchTranscript(String requestId, bool isAdvisor) async {
+    final endpoints = isAdvisor
+        ? [
+            '${ApiEndpoints.getChatHistory}?requestId=$requestId',
+            '${ApiEndpoints.readingHistory}/$requestId/transcript?pageSize=50',
+          ]
+        : [
+            '${ApiEndpoints.readingHistory}/$requestId/transcript?pageSize=50',
+            '${ApiEndpoints.getChatHistory}?requestId=$requestId',
+          ];
+
+    for (final ep in endpoints) {
+      try {
+        final res = await ApiClient.get(ep, requiresAuth: true);
+        if (res is List && res.isNotEmpty) {
+          return res.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        }
+        if (res is Map && res['data'] is List && (res['data'] as List).isNotEmpty) {
+          return (res['data'] as List)
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+      } catch (_) {}
+    }
+    return [];
+  }
+
+  void _openTranscriptSheet(ReadingHistoryItem item, bool isAdvisor) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        height: MediaQuery.of(ctx).size.height * 0.78,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.forum_rounded, color: AppColors.accentGold, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "Transcript • ${item.advisorName}",
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: _fetchTranscript(item.id, isAdvisor),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final messages = snapshot.data ?? [];
+                  if (messages.isEmpty) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          "No chat transcript messages found for this session.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFF64748B), fontSize: 14),
+                        ),
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: messages.length,
+                    itemBuilder: (_, idx) {
+                      final m = messages[idx];
+                      final sender = (m['senderName'] ?? m['fromUser'] ?? m['userName'] ?? 'Participant').toString();
+                      final body = (m['message'] ?? m['messageText'] ?? m['text'] ?? '').toString();
+                      final time = (m['sentOn'] ?? m['createdAt'] ?? m['timestamp'] ?? '').toString();
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(sender, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primary)),
+                                if (time.isNotEmpty)
+                                  Text(time.split('T').first, style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8))),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(body, style: const TextStyle(fontSize: 13.5, color: Color(0xFF0F172A), height: 1.35)),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -224,33 +354,53 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
                                                 Text("${item.duration} • ${item.date}", style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5)),
                                               ],
                                             ),
-                                            ElevatedButton.icon(
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: AppColors.primary,
-                                                foregroundColor: Colors.white,
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                                minimumSize: Size.zero,
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                              ),
-                                              icon: const Icon(Icons.receipt_long_rounded, size: 14),
-                                              label: const Text("View Summary", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                                              onPressed: () {
-                                                Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                    builder: (_) => SessionAfterSummaryScreen(
-                                                      isAdvisorView: isAdvisor,
-                                                      participantName: item.advisorName,
-                                                      formattedTime: item.duration,
-                                                      totalCost: item.cost,
-                                                      sessionTypeLabel: item.type,
-                                                      isLiveSessionEnd: false,
+                                              Wrap(
+                                                spacing: 8,
+                                                runSpacing: 6,
+                                                children: [
+                                                  if (item.typeKey == 'chat' && item.id.isNotEmpty)
+                                                    OutlinedButton.icon(
+                                                      style: OutlinedButton.styleFrom(
+                                                        foregroundColor: AppColors.primary,
+                                                        side: const BorderSide(color: AppColors.primary),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                        minimumSize: Size.zero,
+                                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                      ),
+                                                      icon: const Icon(Icons.forum_outlined, size: 14),
+                                                      label: const Text("Load Transcript", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                                      onPressed: () => _openTranscriptSheet(item, isAdvisor),
                                                     ),
+                                                  ElevatedButton.icon(
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor: AppColors.primary,
+                                                      foregroundColor: Colors.white,
+                                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                      minimumSize: Size.zero,
+                                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                    ),
+                                                    icon: const Icon(Icons.receipt_long_rounded, size: 14),
+                                                    label: const Text("View Summary", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                                    onPressed: () {
+                                                      Navigator.push(
+                                                        context,
+                                                        MaterialPageRoute(
+                                                          builder: (_) => SessionAfterSummaryScreen(
+                                                            isAdvisorView: isAdvisor,
+                                                            participantName: item.advisorName,
+                                                            formattedTime: item.duration,
+                                                            totalCost: item.cost,
+                                                            sessionTypeLabel: item.type,
+                                                            isLiveSessionEnd: false,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
                                                   ),
-                                                );
-                                              },
-                                            ),
+                                                ],
+                                              ),
                                           ],
                                         ),
                                       ],

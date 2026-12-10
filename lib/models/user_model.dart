@@ -457,21 +457,22 @@ class BillingAddressDto {
   });
 
   factory BillingAddressDto.fromJson(Map<String, dynamic> json) {
+    final rawId = json['billingId'] ?? json['BillingId'] ?? json['id'] ?? json['Id'];
     return BillingAddressDto(
-      billingId: json['billingId'] ?? json['id'],
-      firstName: json['firstName'],
-      lastName: json['lastName'],
-      dateOfBirth: json['dateOfBirth'],
-      email: json['email'],
-      addressLine1: json['address1'] ?? json['addressLine1'] ?? '',
-      addressLine2: json['address2'] ?? json['addressLine2'],
-      city: json['city'] ?? '',
-      state: json['state'] ?? '',
-      country: json['country']?.toString() ?? '',
-      countryCode: json['countryCode']?.toString(),
-      postalCode: json['postalCode'] ?? json['zipCode'] ?? '',
-      phone: json['phone'],
-      isDefault: json['isDefault'] ?? true,
+      billingId: rawId is num ? rawId.toInt() : int.tryParse(rawId?.toString() ?? ''),
+      firstName: (json['firstName'] ?? json['FirstName'])?.toString(),
+      lastName: (json['lastName'] ?? json['LastName'])?.toString(),
+      dateOfBirth: (json['dateOfBirth'] ?? json['DateOfBirth'])?.toString(),
+      email: (json['email'] ?? json['Email'])?.toString(),
+      addressLine1: (json['address1'] ?? json['Address1'] ?? json['addressLine1'] ?? json['AddressLine1'] ?? '').toString(),
+      addressLine2: (json['address2'] ?? json['Address2'] ?? json['addressLine2'] ?? json['AddressLine2'])?.toString(),
+      city: (json['city'] ?? json['City'] ?? '').toString(),
+      state: (json['state'] ?? json['State'] ?? '').toString(),
+      country: (json['country'] ?? json['Country'] ?? '').toString(),
+      countryCode: (json['countryCode'] ?? json['CountryCode'])?.toString(),
+      postalCode: (json['postalCode'] ?? json['PostalCode'] ?? json['zipCode'] ?? json['ZipCode'] ?? '').toString(),
+      phone: (json['phone'] ?? json['Phone'])?.toString(),
+      isDefault: (json['isDefault'] ?? json['IsDefault']) == true,
     );
   }
 

@@ -424,8 +424,9 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.notifications_active_rounded,
         title: "Notifications",
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
         },
       ),
       _buildDrawerTile(
@@ -500,32 +501,27 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         title: "Luxe Requests",
         badgeText: "ORDERS",
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()));
         },
       ),
       _buildDrawerTile(
-        icon: Icons.forum_rounded,
-        title: "Client Messages",
+        icon: Icons.tune_rounded,
+        title: "Rates & Bio Setup",
         onTap: () {
-          nav.setTab(2);
-          Navigator.pop(context);
-        },
-      ),
-      _buildDrawerTile(
-        icon: Icons.manage_accounts_rounded,
-        title: "Profile & Rate Setup",
-        onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()));
         },
       ),
       _buildDrawerTile(
         icon: Icons.account_balance_wallet_rounded,
         title: "My Wallet & Transactions",
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const WalletScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const WalletScreen()));
         },
       ),
       _buildDrawerTile(
@@ -548,32 +544,36 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.notifications_active_rounded,
         title: "Notifications",
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
         },
       ),
       _buildDrawerTile(
         icon: Icons.location_on_rounded,
         title: "Billing Addresses",
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const BillingAddressScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const BillingAddressScreen()));
         },
       ),
       _buildDrawerTile(
         icon: Icons.settings_rounded,
         title: "Settings",
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
         },
       ),
       _buildDrawerTile(
         icon: Icons.help_outline_rounded,
         title: "Help & Support",
         onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const HelpSupportScreen()));
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const HelpSupportScreen()));
         },
       ),
     ];

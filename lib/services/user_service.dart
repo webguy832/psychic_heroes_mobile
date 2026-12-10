@@ -402,8 +402,17 @@ class UserService {
     if (token == null || token.isEmpty) return [];
     try {
       final response = await ApiClient.get(ApiEndpoints.getBillingAddresses);
+      List<dynamic>? rawList;
       if (response is List) {
-        return response.map((item) => BillingAddressDto.fromJson(item as Map<String, dynamic>)).toList();
+        rawList = response;
+      } else if (response is Map && response['data'] is List) {
+        rawList = response['data'] as List;
+      }
+      if (rawList != null) {
+        return rawList
+            .whereType<Map>()
+            .map((item) => BillingAddressDto.fromJson(Map<String, dynamic>.from(item)))
+            .toList();
       }
       return [];
     } catch (_) {

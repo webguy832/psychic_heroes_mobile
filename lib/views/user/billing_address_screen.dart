@@ -92,11 +92,53 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
         onPressed: _showAddDialog,
         child: const Icon(Icons.add_location_alt_rounded, color: Colors.white),
       ),
-      body: userProv.billingAddresses.isEmpty
-          ? const Center(
-              child: Text("No billing addresses saved.", style: TextStyle(color: Color(0xFF64748B))),
-            )
-          : ListView.builder(
+      body: userProv.isLoading && userProv.billingAddresses.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : userProv.billingAddresses.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.location_off_outlined, size: 48, color: AppColors.primary),
+                          const SizedBox(height: 12),
+                          const Text(
+                            "No Billing Addresses Saved",
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            "Add a billing address for faster checkout and payment verification.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                          ),
+                          const SizedBox(height: 18),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            onPressed: _showAddDialog,
+                            icon: const Icon(Icons.add_location_alt_rounded, size: 18),
+                            label: const Text("Add Billing Address", style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              : ListView.builder(
               padding: AppStyles.paddingPage,
               itemCount: userProv.billingAddresses.length,
               itemBuilder: (ctx, i) {
