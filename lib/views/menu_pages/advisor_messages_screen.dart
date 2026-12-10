@@ -48,10 +48,10 @@ class _AdvisorMessagesScreenState extends State<AdvisorMessagesScreen> {
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           elevation: 0,
-          title: Text(
-          isAdvisor ? "Client Messages" : "Advisor Chat Messages",
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
-        ),
+          title: const Text(
+            "Advisor Chat Messages",
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
+          ),
           actions: const [
             NotificationBellButton(onlyWhenPushed: true),
           ],
