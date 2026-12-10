@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../providers/home_provider.dart';
@@ -9,18 +11,12 @@ class ZodiacSignInfo {
   final String symbol;
   final String? assetImage;
   final String dateRange;
-  final String daily;
-  final String weekly;
-  final String monthly;
 
   const ZodiacSignInfo({
     required this.name,
     required this.symbol,
     this.assetImage,
     required this.dateRange,
-    required this.daily,
-    required this.weekly,
-    required this.monthly,
   });
 }
 
@@ -35,114 +31,171 @@ class _HoroscopesScreenState extends State<HoroscopesScreen> {
   int _selectedSignIndex = 0;
   int _selectedTabIndex = 0; // 0 = Daily, 1 = Weekly, 2 = Monthly
 
+  final Map<String, String> _horoscopeCache = {};
+  final Map<String, String> _dateCache = {};
+  bool _isLoading = false;
+  String? _errorMessage;
+
   static const List<ZodiacSignInfo> _signs = [
     ZodiacSignInfo(
       name: 'Aries',
       symbol: '♈',
       assetImage: 'assets/images/zodiac/aries.png',
       dateRange: 'Mar 21 - Apr 19',
-      daily: 'Today brings new opportunities for personal growth. Trust your intuition when making bold decisions.',
-      weekly: 'This week focuses on communication and self-expression. A meaningful conversation opens new doors.',
-      monthly: 'This month emphasizes transformation and new beginnings across career and personal relationships.',
     ),
     ZodiacSignInfo(
       name: 'Taurus',
       symbol: '♉',
       assetImage: 'assets/images/zodiac/taurus.png',
       dateRange: 'Apr 20 - May 20',
-      daily: 'Stability is your keyword today. Stay grounded and take steady steps toward your goals.',
-      weekly: 'This week supports material security and thoughtful financial planning.',
-      monthly: 'Focus on values, possessions, and nurturing long-term commitments.',
     ),
     ZodiacSignInfo(
       name: 'Gemini',
       symbol: '♊',
       assetImage: 'assets/images/zodiac/gemini.png',
       dateRange: 'May 21 - Jun 20',
-      daily: 'Your curiosity sparks inspiring connections today. Stay open to unexpected messages.',
-      weekly: 'Social energy is high this week; collaborate with people who share your vision.',
-      monthly: 'A dynamic month for learning, travel, and expanding your creative horizons.',
     ),
     ZodiacSignInfo(
       name: 'Cancer',
       symbol: '♋',
       assetImage: 'assets/images/zodiac/cancer.png',
       dateRange: 'Jun 21 - Jul 22',
-      daily: 'Listen to your heart today. Emotional clarity helps you resolve lingering doubts.',
-      weekly: 'Home and family take center stage, bringing warmth and comforting reassurance.',
-      monthly: 'Deep emotional renewal prepares you for an exciting personal milestone.',
     ),
     ZodiacSignInfo(
       name: 'Leo',
       symbol: '♌',
       assetImage: 'assets/images/zodiac/leo.png',
       dateRange: 'Jul 23 - Aug 22',
-      daily: 'Your natural confidence shines bright today. Step forward and share your talents.',
-      weekly: 'Creative projects gain momentum and attract positive recognition.',
-      monthly: 'Romance, passion, and self-expression flourish throughout the month.',
     ),
     ZodiacSignInfo(
       name: 'Virgo',
       symbol: '♍',
       assetImage: 'assets/images/zodiac/virgo.png',
       dateRange: 'Aug 23 - Sep 22',
-      daily: 'Attention to detail brings a satisfying breakthrough in your daily routine.',
-      weekly: 'Organizing your priorities frees up energy for meaningful personal growth.',
-      monthly: 'A productive month for wellness, career refinement, and practical progress.',
     ),
     ZodiacSignInfo(
       name: 'Libra',
       symbol: '♎',
       assetImage: 'assets/images/zodiac/libra.png',
       dateRange: 'Sep 23 - Oct 22',
-      daily: 'Harmony and balance guide your interactions today. Seek fair compromises.',
-      weekly: 'Partnerships deepen through honest dialogue and mutual appreciation.',
-      monthly: 'Relationships and creative collaborations bring lasting joy this month.',
     ),
     ZodiacSignInfo(
       name: 'Scorpio',
       symbol: '♏',
       assetImage: 'assets/images/zodiac/scorpio.png',
       dateRange: 'Oct 23 - Nov 21',
-      daily: 'Your intuition is razor-sharp today. Look beneath the surface for hidden truths.',
-      weekly: 'A week of empowerment where releasing old habits clears space for growth.',
-      monthly: 'Transformation and emotional depth lead to a powerful new chapter.',
     ),
     ZodiacSignInfo(
       name: 'Sagittarius',
       symbol: '♐',
       assetImage: 'assets/images/zodiac/sagitarius.png',
       dateRange: 'Nov 22 - Dec 21',
-      daily: 'Optimism and adventure call to you today. Embrace fresh perspectives.',
-      weekly: 'Opportunities to explore new ideas or travel bring welcome excitement.',
-      monthly: 'Expansion, wisdom, and personal freedom define your path ahead.',
     ),
     ZodiacSignInfo(
       name: 'Capricorn',
       symbol: '♑',
       dateRange: 'Dec 22 - Jan 19',
-      daily: 'Disciplined effort pays off today. Stay focused on your long-term vision.',
-      weekly: 'Leadership and steady determination earn respect from those around you.',
-      monthly: 'Career milestones and solid achievements mark this rewarding month.',
     ),
     ZodiacSignInfo(
       name: 'Aquarius',
       symbol: '♒',
       dateRange: 'Jan 20 - Feb 18',
-      daily: 'Innovative ideas flow freely today. Share your unique perspective with others.',
-      weekly: 'Community and friendships bring inspiring collaborations your way.',
-      monthly: 'Forward-thinking breakthroughs reshape your goals in exciting ways.',
     ),
     ZodiacSignInfo(
       name: 'Pisces',
       symbol: '♓',
       assetImage: 'assets/images/zodiac/pisces.png',
       dateRange: 'Feb 19 - Mar 20',
-      daily: 'Spiritual sensitivity is heightened today. Pay attention to dreams and subtle signs.',
-      weekly: 'Gentle reflection and creative flow restore your inner peace.',
-      monthly: 'Compassion and intuition guide you toward soulful fulfillment.',
     ),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchHoroscope();
+  }
+
+  String _currentPeriod() {
+    switch (_selectedTabIndex) {
+      case 1:
+        return 'weekly';
+      case 2:
+        return 'monthly';
+      default:
+        return 'daily';
+    }
+  }
+
+  String _currentCacheKey() {
+    final sign = _signs[_selectedSignIndex].name.toLowerCase();
+    return '${sign}_${_currentPeriod()}';
+  }
+
+  Future<void> _fetchHoroscope({bool forceRefresh = false}) async {
+    final sign = _signs[_selectedSignIndex].name.toLowerCase();
+    final period = _currentPeriod();
+    final cacheKey = '${sign}_$period';
+
+    if (!forceRefresh && _horoscopeCache.containsKey(cacheKey)) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = null;
+        });
+      }
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
+
+    try {
+      final url = period == 'daily'
+          ? 'https://freehoroscopeapi.com/api/v1/get-horoscope/daily?sign=$sign&day=TODAY'
+          : 'https://freehoroscopeapi.com/api/v1/get-horoscope/$period?sign=$sign';
+      final response = await http
+          .get(Uri.parse(url), headers: {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 12));
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        final data = decoded is Map ? decoded['data'] : null;
+        final text = (data is Map ? data['horoscope'] : null)?.toString().trim() ?? '';
+        final dateStr = (data is Map ? data['date'] : null)?.toString().trim() ?? '';
+
+        if (text.isNotEmpty) {
+          _horoscopeCache[cacheKey] = text;
+          if (dateStr.isNotEmpty) {
+            _dateCache[cacheKey] = dateStr;
+          }
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+              _errorMessage = null;
+            });
+          }
+          return;
+        }
+      }
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Unable to load horoscope right now. Please try again.';
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Unable to connect to horoscope service. Please try again.';
+        });
+      }
+    }
+  }
 
   void _browseAstrologyAdvisors() {
     final homeProv = Provider.of<HomeProvider>(context, listen: false);
@@ -164,9 +217,9 @@ class _HoroscopesScreenState extends State<HoroscopesScreen> {
   Widget build(BuildContext context) {
     final selected = _signs[_selectedSignIndex];
     final tabTitles = ['Daily', 'Weekly', 'Monthly'];
-    final content = _selectedTabIndex == 0
-        ? selected.daily
-        : (_selectedTabIndex == 1 ? selected.weekly : selected.monthly);
+    final cacheKey = _currentCacheKey();
+    final content = _horoscopeCache[cacheKey] ?? '';
+    final dateLabel = _dateCache[cacheKey] ?? '';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -206,7 +259,10 @@ class _HoroscopesScreenState extends State<HoroscopesScreen> {
                   final sign = _signs[index];
                   final isSelected = index == _selectedSignIndex;
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedSignIndex = index),
+                    onTap: () {
+                      setState(() => _selectedSignIndex = index);
+                      _fetchHoroscope();
+                    },
                     child: Container(
                       width: 112,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
@@ -292,7 +348,10 @@ class _HoroscopesScreenState extends State<HoroscopesScreen> {
                 children: List.generate(tabTitles.length, (i) {
                   final active = _selectedTabIndex == i;
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedTabIndex = i),
+                    onTap: () {
+                      setState(() => _selectedTabIndex = i);
+                      _fetchHoroscope();
+                    },
                     child: Container(
                       padding: const EdgeInsets.only(right: 24, bottom: 10, top: 4),
                       decoration: BoxDecoration(
@@ -338,23 +397,61 @@ class _HoroscopesScreenState extends State<HoroscopesScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    "Horoscope for ${tabTitles[_selectedTabIndex].toLowerCase()} — ${selected.name}",
-                    style: const TextStyle(
-                      color: Color(0xFF0F172A),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          "Horoscope for ${tabTitles[_selectedTabIndex].toLowerCase()} — ${selected.name}",
+                          style: const TextStyle(
+                            color: Color(0xFF0F172A),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                      if (dateLabel.isNotEmpty)
+                        Text(
+                          dateLabel,
+                          style: const TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    content,
-                    style: const TextStyle(
-                      color: Color(0xFF475569),
-                      fontSize: 14.5,
-                      height: 1.6,
+                  if (_isLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 18),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_errorMessage != null)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _errorMessage!,
+                          style: const TextStyle(color: AppColors.errorRed, fontSize: 13.5),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          onPressed: () => _fetchHoroscope(forceRefresh: true),
+                          icon: const Icon(Icons.refresh_rounded, size: 16),
+                          label: const Text('Retry'),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      content,
+                      style: const TextStyle(
+                        color: Color(0xFF475569),
+                        fontSize: 14.5,
+                        height: 1.6,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
