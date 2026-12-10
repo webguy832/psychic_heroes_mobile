@@ -13,7 +13,6 @@ import '../shared/notification_bell_button.dart';
 import 'edit_profile_screen.dart';
 import 'login_screen.dart';
 import '../advisors/advisor_profile_setup_screen.dart';
-import '../menu_pages/my_services_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -272,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 20),
 
             // Profile-only Actions
-            if (isAdvisor) ...[
+            if (isAdvisor)
               _buildProfileTile(
                 icon: Icons.manage_accounts_outlined,
                 title: "Advisor Profile & Rate Setup",
@@ -282,16 +281,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()),
                 ),
               ),
-              _buildProfileTile(
-                icon: Icons.attach_money_rounded,
-                title: "My Services & Pricing Rates",
-                subtitle: "Manage per-minute & text reading pricing",
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const MyServicesScreen()),
-                ),
-              ),
-            ],
 
             const SizedBox(height: 24),
             

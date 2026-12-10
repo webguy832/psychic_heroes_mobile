@@ -519,14 +519,6 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         },
       ),
       _buildDrawerTile(
-        icon: Icons.workspace_premium_rounded,
-        title: "My Services & Rates",
-        onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const MyServicesScreen()));
-        },
-      ),
-      _buildDrawerTile(
         icon: Icons.account_balance_wallet_rounded,
         title: "My Wallet & Transactions",
         onTap: () {
