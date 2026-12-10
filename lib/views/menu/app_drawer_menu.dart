@@ -106,13 +106,15 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            (user?.email != null && user!.email.isNotEmpty) ? user.email : "Sign in for 45s Free Reading",
-                            style: const TextStyle(fontSize: 11, color: AppColors.textSecondaryDark),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          if (user?.email != null && user!.email.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              user.email,
+                              style: const TextStyle(fontSize: 11, color: AppColors.textSecondaryDark),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ],
                       ),
                     ),
