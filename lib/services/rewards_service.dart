@@ -15,7 +15,7 @@ class RewardsService {
   Future<Map<String, dynamic>> dailyCheckIn() async {
     final res = await ApiClient.post(
       ApiEndpoints.rewardsDailyCheckIn,
-      {},
+      body: {},
       requiresAuth: true,
     );
     if (res is Map<String, dynamic>) return res;
@@ -26,7 +26,7 @@ class RewardsService {
   Future<Map<String, dynamic>> spinWheel() async {
     final res = await ApiClient.post(
       ApiEndpoints.rewardsSpinWheel,
-      {},
+      body: {},
       requiresAuth: true,
     );
     if (res is Map<String, dynamic>) return res;
@@ -37,7 +37,7 @@ class RewardsService {
   Future<Map<String, dynamic>> consultCrystalBall() async {
     final res = await ApiClient.post(
       ApiEndpoints.rewardsCrystalBall,
-      {},
+      body: {},
       requiresAuth: true,
     );
     if (res is Map<String, dynamic>) return res;
