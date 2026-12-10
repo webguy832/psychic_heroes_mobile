@@ -150,17 +150,37 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      final ticketId = await _helpdesk.createTicket(
-        type: _selectedType,
-        priority: _selectedPriority,
-        subject: subject,
-        description: description,
-      );
+      String ticketId = '';
+      bool submittedViaContact = false;
+      try {
+        ticketId = await _helpdesk.createTicket(
+          type: _selectedType,
+          priority: _selectedPriority,
+          subject: subject,
+          description: description,
+        );
+      } catch (e) {
+        final errStr = e.toString().toLowerCase();
+        if (errStr.contains('403') || errStr.contains('forbidden') || errStr.contains('401')) {
+          final user = Provider.of<UserProvider>(context, listen: false).user;
+          await _helpdesk.submitContactMessage(
+            name: (user?.displayName.isNotEmpty == true) ? user!.displayName : 'Psychic Heroes User',
+            email: (user?.email.isNotEmpty == true) ? user!.email : 'support@psychicheroes.com',
+            phoneNumber: user?.phoneNumber ?? '',
+            message: '[$subject]\n\n$description',
+          );
+          submittedViaContact = true;
+        } else {
+          rethrow;
+        }
+      }
 
       if (!mounted) return;
       _subjectController.clear();
       _messageController.clear();
-      await _loadTickets();
+      if (!submittedViaContact) {
+        await _loadTickets();
+      }
 
       if (!mounted) return;
       showDialog(
@@ -176,9 +196,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             ],
           ),
           content: Text(
-            ticketId.isNotEmpty
-                ? "Your support ticket (#${ticketId.substring(0, ticketId.length > 8 ? 8 : ticketId.length).toUpperCase()}) has been created. You can track and reply to it under My Support Tickets above."
-                : "Your support ticket has been created successfully.",
+            submittedViaContact
+                ? "Your support request has been sent to our support team. We will get back to you shortly."
+                : (ticketId.isNotEmpty
+                    ? "Your support ticket (#${ticketId.substring(0, ticketId.length > 8 ? 8 : ticketId.length).toUpperCase()}) has been created. You can track and reply to it under My Support Tickets above."
+                    : "Your support ticket has been created successfully."),
             style: const TextStyle(color: Color(0xFF475569), fontSize: 13.5),
           ),
           actions: [
