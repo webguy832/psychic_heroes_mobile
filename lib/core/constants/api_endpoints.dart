@@ -137,6 +137,11 @@ class ApiEndpoints {
   static const String rewardsDailyCheckIn = "api/rewards/daily-checkin";
   static const String rewardsSpinWheel = "api/rewards/spin-wheel";
   static const String rewardsCrystalBall = "api/rewards/crystal-ball";
+  static const String rewardsSummary = "api/rewards/summary";
+  static const String rewardsCatalog = "api/rewards/catalog";
+  static const String rewardsRedeem = "api/rewards/redeem";
+  static const String referralOffers = "api/referral-offers/refferal-offers";
+  static const String referralProgram = "api/referral/program";
 
   /// Resolves image URLs for advisor photos, static banners, and uploads matching Angular web app
   static String resolveImageUrl(String? path) {
