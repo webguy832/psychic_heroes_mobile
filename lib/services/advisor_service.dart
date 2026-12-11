@@ -263,4 +263,133 @@ class AdvisorService {
       return [];
     }
   }
+
+  // --- Advisor Wallet: Summary, Policy, Payout Methods, Withdrawals ---
+
+  Future<Map<String, dynamic>?> getAdvisorWalletSummary() async {
+    try {
+      final res = await ApiClient.get(ApiEndpoints.advisorWalletSummary, requiresAuth: true);
+      if (res is Map<String, dynamic>) {
+        if (res['data'] is Map<String, dynamic>) return res['data'] as Map<String, dynamic>;
+        return res;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getWithdrawalPolicy() async {
+    try {
+      final res = await ApiClient.get(ApiEndpoints.advisorWalletPolicy, requiresAuth: true);
+      if (res is Map<String, dynamic>) {
+        if (res['data'] is Map<String, dynamic>) return res['data'] as Map<String, dynamic>;
+        return res;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getPayoutMethods() async {
+    try {
+      final res = await ApiClient.get(ApiEndpoints.advisorPayoutMethods, requiresAuth: true);
+      if (res is List) return res.whereType<Map<String, dynamic>>().toList();
+      if (res is Map<String, dynamic> && res['data'] is List) {
+        return (res['data'] as List).whereType<Map<String, dynamic>>().toList();
+      }
+      return [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<Map<String, dynamic>> addPayoutMethod(Map<String, dynamic> dto) async {
+    try {
+      final res = await ApiClient.post(ApiEndpoints.advisorPayoutMethods, body: dto, requiresAuth: true);
+      if (res is Map<String, dynamic>) return res;
+      return {'success': res != null, 'data': res?.toString()};
+    } catch (e) {
+      return {'success': false, 'error': e.toString()};
+    }
+  }
+
+  Future<bool> sendPayoutOtp(String methodId) async {
+    try {
+      final res = await ApiClient.post(
+        ApiEndpoints.advisorPayoutSendOtp,
+        body: {'methodId': methodId},
+        requiresAuth: true,
+      );
+      if (res is Map<String, dynamic>) return res['success'] != false;
+      return res != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<Map<String, dynamic>> verifyPayoutOtp(String methodId, String otpCode) async {
+    try {
+      final res = await ApiClient.post(
+        ApiEndpoints.advisorPayoutVerifyOtp,
+        body: {'methodId': methodId, 'otpCode': otpCode},
+        requiresAuth: true,
+      );
+      if (res is Map<String, dynamic>) return res;
+      return {'success': res != null};
+    } catch (e) {
+      return {'success': false, 'error': e.toString()};
+    }
+  }
+
+  Future<bool> setDefaultPayoutMethod(String id) async {
+    try {
+      final res = await ApiClient.put('${ApiEndpoints.advisorPayoutMethods}/$id/default', body: {}, requiresAuth: true);
+      if (res is Map<String, dynamic>) return res['success'] != false;
+      return res != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> deletePayoutMethod(String id) async {
+    try {
+      final res = await ApiClient.delete('${ApiEndpoints.advisorPayoutMethods}/$id', requiresAuth: true);
+      if (res is Map<String, dynamic>) return res['success'] != false;
+      return res != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getWithdrawRequests() async {
+    try {
+      final res = await ApiClient.get(ApiEndpoints.advisorWithdrawals, requiresAuth: true);
+      if (res is List) return res.whereType<Map<String, dynamic>>().toList();
+      if (res is Map<String, dynamic> && res['data'] is List) {
+        return (res['data'] as List).whereType<Map<String, dynamic>>().toList();
+      }
+      return [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<Map<String, dynamic>> createWithdrawRequest({
+    required double amount,
+    required String payoutMethodId,
+  }) async {
+    try {
+      final res = await ApiClient.post(
+        ApiEndpoints.advisorWithdrawals,
+        body: {'amount': amount, 'payoutMethodId': payoutMethodId},
+        requiresAuth: true,
+      );
+      if (res is Map<String, dynamic>) return res;
+      return {'success': res != null};
+    } catch (e) {
+      return {'success': false, 'error': e.toString()};
+    }
+  }
 }

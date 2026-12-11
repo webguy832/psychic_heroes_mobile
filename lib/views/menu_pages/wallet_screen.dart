@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/user_provider.dart';
+import '../../services/advisor_service.dart';
 import '../shared/app_footer_widget.dart';
 import '../shared/notification_bell_button.dart';
 import 'add_funds_screen.dart';
+import 'advisor_wallet_tabs.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({Key? key}) : super(key: key);
@@ -19,6 +21,12 @@ class WalletScreen extends StatefulWidget {
 class _WalletScreenState extends State<WalletScreen> {
   String _selectedFilter = "all"; // "all", "credits", "debits"
   int _visibleCount = 20;
+  String _advisorTab = "overview"; // "overview", "payouts", "withdrawals"
+  final AdvisorService _advisorService = AdvisorService();
+  Map<String, dynamic>? _advisorSummary;
+  Map<String, dynamic>? _withdrawalPolicy;
+  List<Map<String, dynamic>> _payoutMethods = [];
+  List<Map<String, dynamic>> _withdrawals = [];
 
   @override
   void initState() {
@@ -28,12 +36,27 @@ class _WalletScreenState extends State<WalletScreen> {
     });
   }
 
-  void _loadData() {
+  Future<void> _loadData() async {
     if (mounted) {
       setState(() => _visibleCount = 20);
     }
     final userProv = Provider.of<UserProvider>(context, listen: false);
     userProv.loadWalletData();
+    if (userProv.isAdvisor) {
+      final results = await Future.wait([
+        _advisorService.getAdvisorWalletSummary(),
+        _advisorService.getWithdrawalPolicy(),
+        _advisorService.getPayoutMethods(),
+        _advisorService.getWithdrawRequests(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _advisorSummary = results[0] as Map<String, dynamic>?;
+        _withdrawalPolicy = results[1] as Map<String, dynamic>?;
+        _payoutMethods = (results[2] as List<Map<String, dynamic>>?) ?? [];
+        _withdrawals = (results[3] as List<Map<String, dynamic>>?) ?? [];
+      });
+    }
   }
 
   String _formatDate(String rawDate) {
@@ -154,6 +177,48 @@ class _WalletScreenState extends State<WalletScreen> {
                             ),
                           ),
 
+                        if (isAdvisor) ...[
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Row(
+                              children: [
+                                _buildAdvisorTabPill("overview", "Overview"),
+                                _buildAdvisorTabPill("payouts", "Payout Methods"),
+                                _buildAdvisorTabPill("withdrawals", "Withdrawals"),
+                              ],
+                            ),
+                          ),
+                        ],
+
+                        if (isAdvisor && _advisorTab == "payouts")
+                          AdvisorPayoutMethodsTab(
+                            methods: _payoutMethods,
+                            onReload: _loadData,
+                          )
+                        else if (isAdvisor && _advisorTab == "withdrawals")
+                          AdvisorWithdrawalsTab(
+                            availableBalance: (_advisorSummary?['availableBalance'] is num)
+                                ? (_advisorSummary!['availableBalance'] as num).toDouble()
+                                : summary.balance,
+                            policy: _withdrawalPolicy,
+                            payoutMethods: _payoutMethods,
+                            withdrawals: _withdrawals,
+                            onReload: _loadData,
+                          )
+                        else ...[
+                        if (isAdvisor) ...[
+                          AdvisorWalletOverviewMetrics(
+                            summaryData: _advisorSummary,
+                            fallbackBalance: summary.balance,
+                          ),
+                          const SizedBox(height: 16),
+                        ] else
                         // TOP SUMMARY CARDS (Matching web_angular_2025 wallet.component.html)
                         LayoutBuilder(
                           builder: (context, constraints) {
@@ -406,6 +471,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             ],
                           ),
                         ),
+                        ],
                       ],
                     ),
                   ),
@@ -414,6 +480,34 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(height: 24),
               const AppFooterWidget(),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAdvisorTabPill(String key, String label) {
+    final active = _advisorTab == key;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _advisorTab = key),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFF4F46E5) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.bold,
+              color: active ? Colors.white : const Color(0xFF475569),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),

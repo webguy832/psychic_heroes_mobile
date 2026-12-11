@@ -90,7 +90,12 @@ class ApiEndpoints {
   static const String advisorBookingsHistory = "api/advisor/dashboard/bookings/history";
   static const String advisorEarningsHistory = "api/advisor/dashboard/earnings/history";
   static const String advisorWalletSummary = "api/advisor/wallet/summary";
+  static const String advisorWalletPolicy = "api/advisor/wallet/policy";
   static const String advisorWalletTransactions = "api/advisor/wallet/transactions";
+  static const String advisorPayoutMethods = "api/advisor/wallet/payout-methods";
+  static const String advisorPayoutSendOtp = "api/advisor/wallet/payout-methods/send-otp";
+  static const String advisorPayoutVerifyOtp = "api/advisor/wallet/payout-methods/verify-otp";
+  static const String advisorWithdrawals = "api/advisor/wallet/withdrawals";
   static const String advisorWithdrawalsHistory = "api/advisor/dashboard/withdrawals/history";
 
   // Packages & Payment Endpoints (Exact matching web_angular_2025)
