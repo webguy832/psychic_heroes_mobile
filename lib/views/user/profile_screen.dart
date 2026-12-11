@@ -7,6 +7,7 @@ import '../../core/constants/app_styles.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/navigation_provider.dart';
+import '../../services/advisor_service.dart';
 import '../main_navigation_screen.dart';
 import '../shared/loading_indicator.dart';
 import '../shared/notification_bell_button.dart';
@@ -23,13 +24,60 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  final AdvisorService _advisorService = AdvisorService();
+  Map<String, dynamic>? _advisorDetails;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final userProv = Provider.of<UserProvider>(context, listen: false);
-      userProv.fetchUserProfile();
+      await userProv.fetchUserProfile();
+      if (mounted && userProv.isAdvisor) {
+        await _loadAdvisorDetails();
+      }
     });
+  }
+
+  Future<void> _loadAdvisorDetails() async {
+    try {
+      final details = await _advisorService.getAdvisorProfileDetails();
+      if (mounted && details != null) {
+        setState(() => _advisorDetails = details);
+      }
+    } catch (_) {}
+  }
+
+  String _stripHtml(String raw) {
+    if (raw.isEmpty) return '';
+    return raw
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'</p\s*>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<[^>]*>'), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .trim();
+  }
+
+  double _parseDouble(dynamic raw) {
+    if (raw is num) return raw.toDouble();
+    return double.tryParse(raw?.toString() ?? '') ?? 0.0;
+  }
+
+  String _advField(List<String> keys, {String fallback = 'Not set'}) {
+    if (_advisorDetails == null) return fallback;
+    for (final k in keys) {
+      final v = _advisorDetails![k];
+      if (v != null) {
+        final cleaned = _stripHtml(v.toString());
+        if (cleaned.isNotEmpty) return cleaned;
+      }
+    }
+    return fallback;
   }
 
   @override
@@ -73,6 +121,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     final isAdvisor = userProv.isAdvisor;
+    final rawAdvPhoto = isAdvisor
+        ? (_advisorDetails?['photo'] ??
+                _advisorDetails?['profilePhoto'] ??
+                _advisorDetails?['profileImageURL'] ??
+                _advisorDetails?['ProfileImageURL'] ??
+                user?.profilePhoto ??
+                '')
+            .toString()
+            .trim()
+        : (user?.profilePhoto ?? '').trim();
+    final resolvedPhotoUrl = rawAdvPhoto.isNotEmpty ? ApiEndpoints.resolveImageUrl(rawAdvPhoto) : '';
+    final headerDisplayName = isAdvisor
+        ? _advField(['displayName', 'DisplayName'], fallback: user?.displayName ?? 'Advisor')
+        : (user?.displayName ?? 'Member');
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -85,8 +147,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const NotificationBellButton(onlyWhenPushed: true),
           IconButton(
             icon: const Icon(Icons.edit_note_rounded, color: Colors.white),
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
+            onPressed: () async {
+              if (isAdvisor) {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()));
+                if (mounted) _loadAdvisorDetails();
+              } else {
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
+              }
             },
           ),
         ],
@@ -115,13 +182,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   CircleAvatar(
                     radius: 40,
                     backgroundColor: const Color(0xFFF3E8FF),
-                    backgroundImage: user?.profilePhoto != null && user!.profilePhoto!.isNotEmpty
-                        ? NetworkImage(user!.profilePhoto!.startsWith('http') ? user!.profilePhoto! : '${ApiEndpoints.imageBaseUrl}${user!.profilePhoto}')
+                    backgroundImage: resolvedPhotoUrl.isNotEmpty
+                        ? NetworkImage(resolvedPhotoUrl)
                         : null,
-                    child: (user?.profilePhoto == null || user!.profilePhoto!.isEmpty)
+                    child: resolvedPhotoUrl.isEmpty
                         ? Text(
-                            user?.displayName.isNotEmpty == true
-                                ? user!.displayName[0].toUpperCase()
+                            headerDisplayName.isNotEmpty
+                                ? headerDisplayName[0].toUpperCase()
                                 : 'U',
                             style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: AppColors.primary),
                           )
@@ -133,7 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          user?.displayName ?? "Member",
+                          headerDisplayName,
                           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -230,27 +297,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        "Personal Details",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A)),
+                      Text(
+                        isAdvisor ? "Advisor Profile Details" : "Personal Details",
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A)),
                       ),
                       TextButton.icon(
                         icon: const Icon(Icons.edit, size: 14, color: AppColors.primary),
                         label: const Text("Edit", style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
-                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen())),
+                        onPressed: () async {
+                          if (isAdvisor) {
+                            await Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()));
+                            if (mounted) _loadAdvisorDetails();
+                          } else {
+                            await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
+                          }
+                        },
                       ),
                     ],
                   ),
                   const Divider(color: Color(0xFFF1F5F9)),
-                  _buildDetailRow("Screen Name", (user?.screenName != null && user!.screenName!.isNotEmpty) ? user.screenName! : (user?.displayName ?? "Not set")),
-                  _buildDetailRow("First Name", (user?.firstName != null && user!.firstName!.isNotEmpty) ? user.firstName! : "Not set"),
-                  _buildDetailRow("Last Name", (user?.lastName != null && user!.lastName!.isNotEmpty) ? user.lastName! : "Not set"),
-                  _buildDetailRow("Gender", (user?.gender != null && user!.gender!.isNotEmpty) ? user.gender! : "Not specified"),
-                  _buildDetailRow("Date of Birth", (user?.dateOfBirth != null && user!.dateOfBirth!.isNotEmpty) ? user.dateOfBirth! : "Not set"),
-                  _buildDetailRow("Mobile Number", (user?.phoneNumber != null && user!.phoneNumber!.isNotEmpty) ? user.phoneNumber! : "Not set"),
-                  _buildDetailRow("Street Address", (user?.addressStreet != null && user!.addressStreet!.isNotEmpty) ? user.addressStreet! : "Not set"),
-                  _buildDetailRow("City / State", (user?.addressCity != null || user?.addressState != null) ? "${user?.addressCity ?? ''} ${user?.addressState ?? ''}".trim() : "Not set"),
-                  _buildDetailRow("Country", (user?.addressCountry != null && user!.addressCountry!.isNotEmpty) ? user.addressCountry! : (user?.country ?? "Not set")),
+                  if (isAdvisor) ...[
+                    _buildDetailRow("Display Name", _advField(['displayName', 'DisplayName'], fallback: headerDisplayName)),
+                    _buildDetailRow("Title / Specialties", _advField(['specialities', 'Specialities', 'advisorTitle', 'AdvisorTitle', 'categoryName', 'CategoryName'])),
+                    _buildDetailRow("Short Intro", _advField(['briefDescription', 'BriefDescription'])),
+                    _buildDetailRow("About My Services", _advField(['aboutMyServices', 'AboutMyServices'])),
+                    _buildDetailRow("Experience", _advField(['experienceAndQualifications', 'ExperienceAndQualifications'])),
+                    _buildDetailRow("Degrees", _advField(['degrees', 'Degrees'])),
+                    _buildDetailRow("Languages", _advField(['language', 'Language'])),
+                    _buildDetailRow("Phone", _advField(['phone1', 'Phone1', 'phone2', 'Phone2'], fallback: user?.phoneNumber ?? 'Not set')),
+                    _buildDetailRow(
+                      "Live Rate",
+                      () {
+                        final f = _parseDouble(_advisorDetails?['fee'] ?? _advisorDetails?['Fee'] ?? _advisorDetails?['offeredFee'] ?? _advisorDetails?['OfferedFee']);
+                        return f > 0 ? '\$${f.toStringAsFixed(2)} / min' : 'Not set';
+                      }(),
+                    ),
+                    _buildDetailRow(
+                      "Text Reading Rate",
+                      () {
+                        final f = _parseDouble(_advisorDetails?['textReadingFee'] ?? _advisorDetails?['TextReadingFee']);
+                        return f > 0 ? '\$${f.toStringAsFixed(2)}' : 'Not set';
+                      }(),
+                    ),
+                    _buildDetailRow(
+                      "Express Text Rate",
+                      () {
+                        final f = _parseDouble(_advisorDetails?['speedupTextReadingFee'] ?? _advisorDetails?['SpeedupTextReadingFee'] ?? _advisorDetails?['hourFee'] ?? _advisorDetails?['HourFee']);
+                        return f > 0 ? '\$${f.toStringAsFixed(2)}' : 'Not set';
+                      }(),
+                    ),
+                  ] else ...[
+                    _buildDetailRow("Screen Name", (user?.screenName != null && user!.screenName!.isNotEmpty) ? user.screenName! : (user?.displayName ?? "Not set")),
+                    _buildDetailRow("First Name", (user?.firstName != null && user!.firstName!.isNotEmpty) ? user.firstName! : "Not set"),
+                    _buildDetailRow("Last Name", (user?.lastName != null && user!.lastName!.isNotEmpty) ? user.lastName! : "Not set"),
+                    _buildDetailRow("Gender", (user?.gender != null && user!.gender!.isNotEmpty) ? user.gender! : "Not specified"),
+                    _buildDetailRow("Date of Birth", (user?.dateOfBirth != null && user!.dateOfBirth!.isNotEmpty) ? user.dateOfBirth! : "Not set"),
+                    _buildDetailRow("Mobile Number", (user?.phoneNumber != null && user!.phoneNumber!.isNotEmpty) ? user.phoneNumber! : "Not set"),
+                    _buildDetailRow("Street Address", (user?.addressStreet != null && user!.addressStreet!.isNotEmpty) ? user.addressStreet! : "Not set"),
+                    _buildDetailRow("City / State", (user?.addressCity != null || user?.addressState != null) ? "${user?.addressCity ?? ''} ${user?.addressState ?? ''}".trim() : "Not set"),
+                    _buildDetailRow("Country", (user?.addressCountry != null && user!.addressCountry!.isNotEmpty) ? user.addressCountry! : (user?.country ?? "Not set")),
+                  ],
                   if (user?.affiliateLink != null && user!.affiliateLink!.isNotEmpty) ...[
                     const Divider(color: Color(0xFFF1F5F9)),
                     const SizedBox(height: 6),
