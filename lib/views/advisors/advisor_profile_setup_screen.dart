@@ -222,7 +222,16 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
       payload['specialization'] = [];
     }
     if (payload['selectCategories'] is! Map) {
-      payload['selectCategories'] = {'psychicCategories': []};
+      payload['selectCategories'] = {
+        'psychicCategories': [],
+        'psychicServices': [],
+        'psychicTitles': [],
+        'psychicLanguages': [],
+        'selectedCategories': [],
+        'selectedServices': [],
+        'selectedTitles': [],
+        'selectedLanguages': [],
+      };
     }
 
     final success = await _advisorService.updateAdvisorProfile(_profileId, payload);
