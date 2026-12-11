@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_styles.dart';
 import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
+import '../../services/payment_service.dart';
 import '../shared/custom_text_field.dart';
 import '../shared/notification_bell_button.dart';
 
@@ -15,12 +16,31 @@ class BillingAddressScreen extends StatefulWidget {
 }
 
 class _BillingAddressScreenState extends State<BillingAddressScreen> {
+  final PaymentService _paymentService = PaymentService();
+  List<CountryDto> _countries = [];
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       Provider.of<UserProvider>(context, listen: false).fetchBillingAddresses();
+      final ctrs = await _paymentService.getCountries();
+      if (mounted) {
+        setState(() => _countries = ctrs);
+      }
     });
+  }
+
+  String _displayCountryName(BillingAddressDto addr) {
+    if (addr.countryCode != null && addr.countryCode!.trim().isNotEmpty) {
+      return addr.countryCode!.trim();
+    }
+    for (final c in _countries) {
+      if (c.id.toLowerCase() == addr.country.toLowerCase()) {
+        return c.countryText;
+      }
+    }
+    return addr.country;
   }
 
   void _showAddressDialog({BillingAddressDto? existing}) {
@@ -39,8 +59,15 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
     final address2Ctrl = TextEditingController(text: existing?.addressLine2 ?? '');
     final cityCtrl = TextEditingController(text: existing?.city ?? user?.addressCity ?? '');
     final stateCtrl = TextEditingController(text: existing?.state ?? user?.addressState ?? '');
-    final countryCtrl = TextEditingController(text: existing?.country ?? user?.addressCountry ?? 'United States');
     final zipCtrl = TextEditingController(text: existing?.postalCode ?? user?.addressZip ?? '');
+    CountryDto? selectedCountry;
+    if (_countries.isNotEmpty) {
+      final target = (existing?.country ?? existing?.countryCode ?? user?.addressCountry ?? 'United States').trim().toLowerCase();
+      selectedCountry = _countries.firstWhere(
+        (c) => c.id.toLowerCase() == target || c.countryText.toLowerCase() == target || c.countryCode.toLowerCase() == target,
+        orElse: () => _countries.first,
+      );
+    }
     bool isDefault = existing?.isDefault ?? true;
     bool isSaving = false;
     final formKey = GlobalKey<FormState>();
@@ -155,14 +182,30 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: CustomTextField(
-                            controller: countryCtrl,
-                            labelText: "Country *",
-                            validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                          flex: 3,
+                          child: DropdownButtonFormField<CountryDto>(
+                            value: selectedCountry,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: "Country *",
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            items: _countries
+                                .map((c) => DropdownMenuItem<CountryDto>(
+                                      value: c,
+                                      child: Text(c.countryText, overflow: TextOverflow.ellipsis),
+                                    ))
+                                .toList(),
+                            onChanged: (val) => setDialogState(() => selectedCountry = val),
+                            validator: (v) => v == null ? "Required" : null,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
+                          flex: 2,
                           child: CustomTextField(
                             controller: zipCtrl,
                             labelText: "Postal / Zip *",
@@ -211,8 +254,8 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
                         addressLine2: address2Ctrl.text.trim(),
                         city: cityCtrl.text.trim(),
                         state: stateCtrl.text.trim(),
-                        country: countryCtrl.text.trim(),
-                        countryCode: countryCtrl.text.trim(),
+                        country: selectedCountry?.id ?? "00000000-0000-0000-0000-000000000001",
+                        countryCode: selectedCountry?.countryText ?? "United States",
                         postalCode: zipCtrl.text.trim(),
                         isDefault: isDefault,
                       );
@@ -407,7 +450,7 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
                                 if (addr.addressLine2 != null && addr.addressLine2!.isNotEmpty)
                                   Text(addr.addressLine2!, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
                                 Text("${addr.city}, ${addr.state} ${addr.postalCode}", style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
-                                Text(addr.country, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
+                                Text(_displayCountryName(addr), style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
                                 if (addr.phone != null && addr.phone!.isNotEmpty)
                                   Text(addr.phone!, style: const TextStyle(color: AppColors.primary, fontSize: 12)),
                               ],
