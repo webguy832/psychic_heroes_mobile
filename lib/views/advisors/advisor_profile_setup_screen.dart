@@ -183,6 +183,44 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
     payload['language'] = _stripHtml(_languageCtrl.text);
     payload['phone1'] = _phoneCtrl.text.trim();
 
+    final userEmail = Provider.of<UserProvider>(context, listen: false).user?.email ?? '';
+    if ((payload['email'] ?? '').toString().trim().isEmpty) {
+      payload['email'] = userEmail;
+    }
+    if ((payload['photo'] ?? '').toString().trim().isEmpty) {
+      payload['photo'] = (payload['profileImageURL'] ?? '').toString();
+    }
+
+    const nonNullStringKeys = [
+      'email',
+      'photo',
+      'phone1',
+      'phone2',
+      'phone3',
+      'videoUrl',
+      'experience',
+      'subCategory',
+      'advisorTitle',
+      'testimonials',
+      'readingStyles',
+      'specialization',
+      'selectCategories',
+      'categoryName',
+      'degrees',
+      'specialities',
+      'category',
+      'commStyles',
+      'language',
+      'briefDescription',
+      'aboutMyServices',
+      'experienceAndQualifications',
+      'displayName',
+      'profileImageURL',
+    ];
+    for (final k in nonNullStringKeys) {
+      payload[k] = (payload[k] ?? '').toString();
+    }
+
     final success = await _advisorService.updateAdvisorProfile(_profileId, payload);
     if (success && mounted) {
       await Provider.of<UserProvider>(context, listen: false).fetchUserProfile();
