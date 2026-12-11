@@ -65,7 +65,10 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
     if (_countries.isNotEmpty) {
       final target = (existing?.country ?? existing?.countryCode ?? user?.addressCountry ?? 'United States').trim().toLowerCase();
       selectedCountry = _countries.firstWhere(
-        (c) => c.id.toLowerCase() == target || c.countryText.toLowerCase() == target || c.countryCode.toLowerCase() == target,
+        (c) =>
+            c.id.toLowerCase() == target ||
+            c.countryText.toLowerCase() == target ||
+            (c.countryCode ?? '').toLowerCase() == target,
         orElse: () => _countries.first,
       );
     }
