@@ -433,7 +433,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                   child: _buildDetailTile(
                                     label: "Request Date",
                                     value: _textReading!.createdOn != null
-                                        ? DateFormat('dd/MM, h:mm a').format(_textReading!.createdOn!)
+                                        ? DateFormat('dd/MM/yyyy, h:mm a').format(_textReading!.createdOn!)
                                         : "Recent",
                                     icon: Icons.calendar_today_rounded,
                                   ),
@@ -613,7 +613,7 @@ class _AdvisorTextReadingReplyScreenState extends State<AdvisorTextReadingReplyS
                                       ),
                                     ),
                                     Text(
-                                      DateFormat('dd/MM, h:mm a').format(msg.createDate),
+                                      DateFormat('dd/MM/yyyy, h:mm a').format(msg.createDate),
                                       style: const TextStyle(color: Color(0xFF64748B), fontSize: 10),
                                     ),
                                   ],
