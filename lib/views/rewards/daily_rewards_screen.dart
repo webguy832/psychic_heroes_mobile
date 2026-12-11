@@ -290,7 +290,11 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
   }
 
   Future<void> _handleFlipTarot(int cardIndex) async {
-    if (_isFlippingTarot || _tarotCards[cardIndex]['flipped'] == true) return;
+    if (_isFlippingTarot) return;
+    if (!_canFlipTarotToday || _tarotCards[cardIndex]['flipped'] == true) {
+      _showSnack('You already picked a card for today. Come again tomorrow!');
+      return;
+    }
     setState(() => _isFlippingTarot = true);
     try {
       final res = await _rewardsService.tarotFlip(cardIndex);
@@ -857,7 +861,7 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
               final res = c['result'] as Map<String, dynamic>?;
               return Expanded(
                 child: GestureDetector(
-                  onTap: (_isFlippingTarot || flipped || !_canFlipTarotToday) ? null : () => _handleFlipTarot(idx),
+                  onTap: _isFlippingTarot ? null : () => _handleFlipTarot(idx),
                   child: Container(
                     height: 160,
                     margin: EdgeInsets.only(right: idx < 2 ? 10 : 0),
@@ -894,6 +898,32 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
               );
             }),
           ),
+          if (!_canFlipTarotToday) ...[
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFB45309)),
+                  SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'You already picked a card for today. Come again tomorrow!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (_selectedTarotResult != null) ...[
             const SizedBox(height: 16),
             Container(
