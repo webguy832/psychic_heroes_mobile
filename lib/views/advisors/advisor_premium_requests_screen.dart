@@ -270,10 +270,7 @@ class _AdvisorPremiumRequestsScreenState extends State<AdvisorPremiumRequestsScr
         foregroundColor: Colors.white,
         title: const Text("Luxe Requests", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: Navigator.of(context).canPop(),
         actions: [
           const NotificationBellButton(onlyWhenPushed: true),
           IconButton(

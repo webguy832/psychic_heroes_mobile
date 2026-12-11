@@ -102,25 +102,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               label: isAdvisor ? "Requests" : "Service",
             ),
             BottomNavigationBarItem(
-              icon: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(isAdvisor ? Icons.mail_outline_rounded : Icons.chat_bubble_outline_rounded),
-                  if (userProv.unreadNotificationsCount > 0)
-                    Positioned(
-                      top: -2,
-                      right: -3,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.errorRed,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              icon: Icon(isAdvisor ? Icons.mail_outline_rounded : Icons.chat_bubble_outline_rounded),
               activeIcon: Icon(isAdvisor ? Icons.mail_rounded : Icons.chat_bubble_rounded),
               label: isAdvisor ? "Texts" : "Inbox",
             ),
