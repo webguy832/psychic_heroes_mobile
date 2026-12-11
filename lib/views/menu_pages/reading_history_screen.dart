@@ -21,12 +21,15 @@ class ReadingHistoryScreen extends StatefulWidget {
 class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
   String _selectedCategory = "all";
   String _searchQuery = "";
+  bool? _lastIsAdvisor;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<UserProvider>(context, listen: false).fetchReadingHistory();
+      final userProv = Provider.of<UserProvider>(context, listen: false);
+      _lastIsAdvisor = userProv.isAdvisor;
+      userProv.fetchReadingHistory();
     });
   }
 
@@ -163,6 +166,12 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
     final userProv = Provider.of<UserProvider>(context);
     final readings = userProv.readingHistory;
     final isAdvisor = userProv.isAdvisor;
+    if (_lastIsAdvisor != null && _lastIsAdvisor != isAdvisor) {
+      _lastIsAdvisor = isAdvisor;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) userProv.fetchReadingHistory();
+      });
+    }
 
     final filtered = readings.where((r) {
       final matchesCategory = _selectedCategory == "all" || r.typeKey.toLowerCase() == _selectedCategory.toLowerCase();

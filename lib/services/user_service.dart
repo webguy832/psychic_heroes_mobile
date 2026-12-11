@@ -3,6 +3,8 @@ import '../core/network/api_client.dart';
 import '../core/utils/storage_service.dart';
 import '../models/user_model.dart';
 import '../models/notification_model.dart';
+import '../models/text_reading_model.dart';
+import 'text_reading_service.dart';
 
 class UserService {
   Future<UserModel> getUserProfile() async {
@@ -229,27 +231,61 @@ class UserService {
     if (token == null || token.isEmpty) return [];
 
     if (isAdvisor) {
+      final List<ReadingHistoryItem> advisorResults = [];
       try {
         final advResp = await ApiClient.get(ApiEndpoints.advisorBookingsHistory);
         final list = (advResp is List)
             ? advResp
             : (advResp is Map && advResp['data'] is List ? advResp['data'] : null);
         if (list != null && list.isNotEmpty) {
-          return list.map((item) => ReadingHistoryItem.fromJson(item as Map<String, dynamic>)).toList();
+          advisorResults.addAll(
+            list.map((item) => ReadingHistoryItem.fromJson(item as Map<String, dynamic>)),
+          );
         }
       } catch (_) {}
 
-      // If bookings history is empty, check earnings history
-      try {
-        final earnResp = await ApiClient.get(ApiEndpoints.advisorEarningsHistory);
-        final list = (earnResp is List)
-            ? earnResp
-            : (earnResp is Map && earnResp['data'] is List ? earnResp['data'] : null);
-        if (list != null && list.isNotEmpty) {
-          return list.map((item) => ReadingHistoryItem.fromJson(item as Map<String, dynamic>)).toList();
-        }
-      } catch (_) {}
-      return [];
+      if (advisorResults.isEmpty) {
+        try {
+          final earnResp = await ApiClient.get(ApiEndpoints.advisorEarningsHistory);
+          final list = (earnResp is List)
+              ? earnResp
+              : (earnResp is Map && earnResp['data'] is List ? earnResp['data'] : null);
+          if (list != null && list.isNotEmpty) {
+            advisorResults.addAll(
+              list.map((item) => ReadingHistoryItem.fromJson(item as Map<String, dynamic>)),
+            );
+          }
+        } catch (_) {}
+      }
+
+      // Include advisor text readings so the Text Readings filter & All Sessions show them
+      if (!advisorResults.any((r) => r.typeKey == 'text')) {
+        try {
+          final textResp = await TextReadingService().getAdvisorTextReadings(pageNumber: 1, pageSize: 20);
+          final textItems = (textResp['data'] as List?)?.whereType<TextReadingModel>().toList() ?? [];
+          for (final t in textItems) {
+            final dt = t.completedOn ?? t.createdOn;
+            final dateStr = dt != null
+                ? '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}'
+                : 'Recent';
+            advisorResults.add(
+              ReadingHistoryItem(
+                id: t.id.toString(),
+                title: 'Text Reading',
+                advisorName: t.clientDisplayName,
+                type: 'Text Reading',
+                typeKey: 'text',
+                duration: t.status,
+                date: dateStr,
+                cost: t.price,
+                summary: t.question.isNotEmpty ? t.question : 'Text reading session',
+              ),
+            );
+          }
+        } catch (_) {}
+      }
+
+      return advisorResults;
     }
 
     // Customer flow
