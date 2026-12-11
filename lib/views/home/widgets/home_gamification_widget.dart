@@ -110,7 +110,7 @@ class HomeGamificationWidget extends StatelessWidget {
                 const SizedBox(width: 8),
                 _buildQuickChip(context, Icons.psychology_rounded, "Zodiac Match", 4),
                 const SizedBox(width: 8),
-                _buildQuickChip(context, Icons.confirmation_number_rounded, "My Passes", 7),
+                _buildQuickChip(context, Icons.history_rounded, "History", 7),
               ],
             ),
           ),

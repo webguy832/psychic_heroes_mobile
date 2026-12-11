@@ -13,7 +13,7 @@ import '../user/login_screen.dart';
 class DailyRewardsScreen extends StatefulWidget {
   final int initialTab;
   // 0 = Daily Streak, 1 = Fortune Wheel, 2 = Tarot Draw, 3 = Crystal Ball,
-  // 4 = Zodiac Match, 5 = Quests, 6 = Redeem Store, 7 = My Passes, 8 = History
+  // 4 = Zodiac Match, 5 = Quests, 6 = Redeem Store, 7 = History
 
   const DailyRewardsScreen({Key? key, this.initialTab = 0}) : super(key: key);
 
@@ -44,7 +44,6 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
     {'label': 'Zodiac Match', 'icon': Icons.psychology_rounded},
     {'label': 'Quests', 'icon': Icons.flag_rounded},
     {'label': 'Redeem Store', 'icon': Icons.store_rounded},
-    {'label': 'My Passes', 'icon': Icons.confirmation_number_rounded},
     {'label': 'History', 'icon': Icons.history_rounded},
   ];
 
@@ -228,10 +227,11 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
   }
 
   void _showSpinResultDialog(Map<String, dynamic> res) {
-    final prizeLabel = (res['prizeLabel'] ?? 'Reward').toString();
-    final message = (res['message'] ?? 'Congratulations!').toString();
+    final rawLabel = (res['prizeLabel'] ?? 'Reward').toString();
+    final rawMessage = (res['message'] ?? 'Congratulations!').toString();
     final pts = _intVal(res['pointsEarned']);
-    final passCode = (res['passCode'] ?? '').toString();
+    final prizeLabel = rawLabel.replaceAll(RegExp(r'\bPass\b', caseSensitive: false), 'Minutes').trim();
+    final message = rawMessage.replaceAll(RegExp(r'\bPass\b', caseSensitive: false), 'Minutes').trim();
 
     showDialog(
       context: context,
@@ -264,10 +264,6 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
                     const SizedBox(height: 6),
                     Text('+$pts Karma Points', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.successGreen)),
                   ],
-                  if (passCode.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text('Pass Code: $passCode', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF0F172A))),
-                  ],
                 ],
               ),
             ),
@@ -276,14 +272,13 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
           ],
         ),
         actions: [
-          if (passCode.isNotEmpty)
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                setState(() => _activeTab = 7);
-              },
-              child: const Text('View My Passes'),
-            ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              setState(() => _activeTab = 6);
+            },
+            child: const Text('Redeem Points'),
+          ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx),
@@ -595,7 +590,13 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text('Tier: $_tierLevel', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                                  Text('Active Passes: $_activePassesCount', style: const TextStyle(color: AppColors.accentGold, fontSize: 12, fontWeight: FontWeight.bold)),
+                                  GestureDetector(
+                                    onTap: () => setState(() => _activeTab = 6),
+                                    child: const Text(
+                                      'Redeem Points →',
+                                      style: TextStyle(color: AppColors.accentGold, fontSize: 12, fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -651,8 +652,7 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
                         if (_activeTab == 4) _buildMemoryMatchPane(),
                         if (_activeTab == 5) _buildQuestsPane(),
                         if (_activeTab == 6) _buildRedeemStorePane(),
-                        if (_activeTab == 7) _buildMyPassesPane(),
-                        if (_activeTab == 8) _buildHistoryPane(),
+                        if (_activeTab == 7) _buildHistoryPane(),
                       ],
                     ),
                   ),
