@@ -21,13 +21,17 @@ class CategoryChipWidget extends StatelessWidget {
       height: 42,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: categories.length,
+        itemCount: categories.length + 1,
         itemBuilder: (ctx, idx) {
-          final cat = categories[idx];
-          final isSelected = selectedCategoryId == cat.id || (selectedCategoryId == null && idx == 0);
+          final isAll = idx == 0;
+          final cat = isAll ? null : categories[idx - 1];
+          final isSelected = isAll
+              ? selectedCategoryId == null
+              : selectedCategoryId == cat!.id;
+          final label = isAll ? "All Specialties" : cat!.name;
 
           return GestureDetector(
-            onTap: () => onCategorySelected(cat.id),
+            onTap: () => onCategorySelected(isAll ? null : cat!.id),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               margin: const EdgeInsets.only(right: 10),
@@ -43,7 +47,7 @@ class CategoryChipWidget extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  cat.name,
+                  label,
                   style: TextStyle(
                     color: isSelected ? Colors.white : const Color(0xFF475569),
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
