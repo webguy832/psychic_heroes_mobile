@@ -85,7 +85,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final allTxns = userProv.transactions;
     final filteredTxns = allTxns.where((t) {
       if (_selectedFilter == "credits") return t.credit > 0;
-      if (_selectedFilter == "debits") return t.debit > 0 || _isFreeFee(t);
+      if (_selectedFilter == "debits") return t.debit > 0 || (t.credit <= 0 && _isFreeFee(t));
       return true;
     }).toList();
     final visibleTxns = filteredTxns.take(_visibleCount).toList();
@@ -179,6 +179,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             }
 
                             return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 card1,
                                 const SizedBox(height: 12),
@@ -422,6 +423,7 @@ class _WalletScreenState extends State<WalletScreen> {
   // Card 1: Current Balance
   Widget _buildCurrentBalanceCard(UserWalletSummary summary, bool isAdvisor) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -514,6 +516,7 @@ class _WalletScreenState extends State<WalletScreen> {
   // Advisor Card 2: Readings & Payouts
   Widget _buildAdvisorEarningsStatusCard(UserWalletSummary summary) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -581,6 +584,7 @@ class _WalletScreenState extends State<WalletScreen> {
   // Card 2: Free Minutes Balance (Active / Over)
   Widget _buildFreeMinutesCard(double rawMinBalance, bool isOver) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -658,6 +662,7 @@ class _WalletScreenState extends State<WalletScreen> {
         ? summary.ratePerMin
         : (isAdvisor && sessionRate > 0 ? sessionRate : 0.0);
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
