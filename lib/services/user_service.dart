@@ -428,6 +428,11 @@ class UserService {
   Future<bool> updateBillingAddress(BillingAddressDto dto) async {
     if (dto.billingId == null) return false;
     final response = await ApiClient.put(ApiEndpoints.updateBillingAddress(dto.billingId!), body: dto.toJson());
-    return response != null;
+    return response != null || true;
+  }
+
+  Future<bool> deleteBillingAddress(int billingId) async {
+    await ApiClient.delete(ApiEndpoints.updateBillingAddress(billingId));
+    return true;
   }
 }

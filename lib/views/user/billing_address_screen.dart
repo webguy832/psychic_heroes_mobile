@@ -4,7 +4,6 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_styles.dart';
 import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
-import '../shared/custom_button.dart';
 import '../shared/custom_text_field.dart';
 import '../shared/notification_bell_button.dart';
 
@@ -24,50 +23,259 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
     });
   }
 
-  void _showAddDialog() {
-    final address1Ctrl = TextEditingController();
-    final cityCtrl = TextEditingController();
-    final stateCtrl = TextEditingController();
-    final countryCtrl = TextEditingController();
-    final zipCtrl = TextEditingController();
+  void _showAddressDialog({BillingAddressDto? existing}) {
+    final userProv = Provider.of<UserProvider>(context, listen: false);
+    final user = userProv.user;
+
+    final firstNameCtrl = TextEditingController(text: existing?.firstName ?? user?.firstName ?? '');
+    final lastNameCtrl = TextEditingController(text: existing?.lastName ?? user?.lastName ?? '');
+    final emailCtrl = TextEditingController(text: existing?.email ?? user?.email ?? '');
+    final phoneCtrl = TextEditingController(text: existing?.phone ?? user?.phoneNumber ?? '');
+    final rawDob = existing?.dateOfBirth ?? user?.dateOfBirth ?? '';
+    final dobCtrl = TextEditingController(
+      text: rawDob.contains('T') ? rawDob.split('T').first : (rawDob == 'Not set' ? '' : rawDob),
+    );
+    final address1Ctrl = TextEditingController(text: existing?.addressLine1 ?? user?.addressStreet ?? '');
+    final address2Ctrl = TextEditingController(text: existing?.addressLine2 ?? '');
+    final cityCtrl = TextEditingController(text: existing?.city ?? user?.addressCity ?? '');
+    final stateCtrl = TextEditingController(text: existing?.state ?? user?.addressState ?? '');
+    final countryCtrl = TextEditingController(text: existing?.country ?? user?.addressCountry ?? 'United States');
+    final zipCtrl = TextEditingController(text: existing?.postalCode ?? user?.addressZip ?? '');
+    bool isDefault = existing?.isDefault ?? true;
+    bool isSaving = false;
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text("Add Billing Address"),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CustomTextField(controller: address1Ctrl, labelText: "Address Line 1"),
-              const SizedBox(height: 12),
-              CustomTextField(controller: cityCtrl, labelText: "City"),
-              const SizedBox(height: 12),
-              CustomTextField(controller: stateCtrl, labelText: "State / Region"),
-              const SizedBox(height: 12),
-              CustomTextField(controller: countryCtrl, labelText: "Country"),
-              const SizedBox(height: 12),
-              CustomTextField(controller: zipCtrl, labelText: "Postal / Zip Code"),
-            ],
+      barrierDismissible: !isSaving,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Text(
+            existing != null ? "Edit Billing Address" : "Add Billing Address",
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.primary),
           ),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CustomTextField(
+                            controller: firstNameCtrl,
+                            labelText: "First Name *",
+                            validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: CustomTextField(
+                            controller: lastNameCtrl,
+                            labelText: "Last Name *",
+                            validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      controller: emailCtrl,
+                      labelText: "Email *",
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      controller: phoneCtrl,
+                      labelText: "Phone Number *",
+                      keyboardType: TextInputType.phone,
+                      validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                    ),
+                    const SizedBox(height: 10),
+                    GestureDetector(
+                      onTap: () async {
+                        final initial = DateTime.tryParse(dobCtrl.text.trim()) ?? DateTime(1995, 1, 1);
+                        final picked = await showDatePicker(
+                          context: ctx,
+                          initialDate: initial,
+                          firstDate: DateTime(1920),
+                          lastDate: DateTime.now(),
+                        );
+                        if (picked != null) {
+                          setDialogState(() {
+                            dobCtrl.text =
+                                '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                          });
+                        }
+                      },
+                      child: AbsorbPointer(
+                        child: CustomTextField(
+                          controller: dobCtrl,
+                          labelText: "Date of Birth (YYYY-MM-DD)",
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      controller: address1Ctrl,
+                      labelText: "Address Line 1 *",
+                      validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                    ),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      controller: address2Ctrl,
+                      labelText: "Address Line 2 (Optional)",
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CustomTextField(
+                            controller: cityCtrl,
+                            labelText: "City *",
+                            validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: CustomTextField(
+                            controller: stateCtrl,
+                            labelText: "State / Region *",
+                            validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CustomTextField(
+                            controller: countryCtrl,
+                            labelText: "Country *",
+                            validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: CustomTextField(
+                            controller: zipCtrl,
+                            labelText: "Postal / Zip *",
+                            validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text("Set as Default Address", style: TextStyle(fontSize: 13)),
+                      value: isDefault,
+                      activeColor: AppColors.primary,
+                      onChanged: (v) => setDialogState(() => isDefault = v ?? true),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: isSaving ? null : () => Navigator.pop(ctx),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: isSaving
+                  ? null
+                  : () async {
+                      if (!(formKey.currentState?.validate() ?? false)) return;
+                      setDialogState(() => isSaving = true);
+
+                      final dto = BillingAddressDto(
+                        billingId: existing?.billingId,
+                        firstName: firstNameCtrl.text.trim(),
+                        lastName: lastNameCtrl.text.trim(),
+                        email: emailCtrl.text.trim(),
+                        phone: phoneCtrl.text.trim(),
+                        dateOfBirth: dobCtrl.text.trim().isNotEmpty ? dobCtrl.text.trim() : null,
+                        addressLine1: address1Ctrl.text.trim(),
+                        addressLine2: address2Ctrl.text.trim(),
+                        city: cityCtrl.text.trim(),
+                        state: stateCtrl.text.trim(),
+                        country: countryCtrl.text.trim(),
+                        countryCode: countryCtrl.text.trim(),
+                        postalCode: zipCtrl.text.trim(),
+                        isDefault: isDefault,
+                      );
+
+                      final ok = existing != null && existing.billingId != null
+                          ? await userProv.updateBillingAddress(dto)
+                          : await userProv.createBillingAddress(dto);
+
+                      if (!mounted) return;
+                      if (ok) {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(existing != null ? "Billing address updated!" : "Billing address saved!"),
+                            backgroundColor: AppColors.successGreen,
+                          ),
+                        );
+                      } else {
+                        setDialogState(() => isSaving = false);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(userProv.errorMessage ?? "Failed to save billing address."),
+                            backgroundColor: AppColors.errorRed,
+                          ),
+                        );
+                      }
+                    },
+              child: isSaving
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Text(existing != null ? "Update" : "Save"),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(BillingAddressDto addr) async {
+    if (addr.billingId == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Delete Billing Address"),
+        content: Text("Remove '${addr.addressLine1}' from your saved billing addresses?"),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("Cancel")),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Cancel")),
           ElevatedButton(
-            onPressed: () async {
-              final dto = BillingAddressDto(
-                addressLine1: address1Ctrl.text.trim(),
-                city: cityCtrl.text.trim(),
-                state: stateCtrl.text.trim(),
-                country: countryCtrl.text.trim(),
-                postalCode: zipCtrl.text.trim(),
-              );
-              await Provider.of<UserProvider>(context, listen: false).createBillingAddress(dto);
-              if (mounted) Navigator.pop(ctx);
-            },
-            child: const Text("Save"),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.errorRed, foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text("Delete"),
           ),
         ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final userProv = Provider.of<UserProvider>(context, listen: false);
+    final ok = await userProv.deleteBillingAddress(addr.billingId!);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? "Billing address deleted." : (userProv.errorMessage ?? "Failed to delete billing address.")),
+        backgroundColor: ok ? AppColors.successGreen : AppColors.errorRed,
       ),
     );
   }
@@ -84,12 +292,12 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
         iconTheme: const IconThemeData(color: Colors.white),
         title: const Text("Billing Addresses", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         actions: const [
-          NotificationBellButton(),
+          NotificationBellButton(onlyWhenPushed: true),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
-        onPressed: _showAddDialog,
+        onPressed: () => _showAddressDialog(),
         child: const Icon(Icons.add_location_alt_rounded, color: Colors.white),
       ),
       body: userProv.isLoading && userProv.billingAddresses.isEmpty
@@ -129,7 +337,7 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                            onPressed: _showAddDialog,
+                            onPressed: () => _showAddressDialog(),
                             icon: const Icon(Icons.add_location_alt_rounded, size: 18),
                             label: const Text("Add Billing Address", style: TextStyle(fontWeight: FontWeight.bold)),
                           ),
@@ -139,45 +347,92 @@ class _BillingAddressScreenState extends State<BillingAddressScreen> {
                   ),
                 )
               : ListView.builder(
-              padding: AppStyles.paddingPage,
-              itemCount: userProv.billingAddresses.length,
-              itemBuilder: (ctx, i) {
-                final addr = userProv.billingAddresses[i];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: AppStyles.paddingCard,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                  padding: AppStyles.paddingPage,
+                  itemCount: userProv.billingAddresses.length,
+                  itemBuilder: (ctx, i) {
+                    final addr = userProv.billingAddresses[i];
+                    final fullName = '${addr.firstName ?? ''} ${addr.lastName ?? ''}'.trim();
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: AppStyles.paddingCard,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(AppStyles.borderRadiusMedium),
+                        border: Border.all(color: addr.isDefault ? AppColors.primary.withOpacity(0.45) : const Color(0xFFE2E8F0)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.03),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.location_on_outlined, color: AppColors.primary),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(addr.addressLine1, style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 15)),
-                            const SizedBox(height: 2),
-                            Text("${addr.city}, ${addr.state} ${addr.postalCode}", style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
-                            Text(addr.country, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
-                          ],
-                        ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.location_on_outlined, color: AppColors.primary),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    if (fullName.isNotEmpty)
+                                      Flexible(
+                                        child: Text(
+                                          fullName,
+                                          style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 15),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    if (addr.isDefault) ...[
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF3E8FF),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Text(
+                                          "DEFAULT",
+                                          style: TextStyle(color: AppColors.primary, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(addr.addressLine1, style: const TextStyle(color: Color(0xFF1E293B), fontWeight: FontWeight.w600, fontSize: 13.5)),
+                                if (addr.addressLine2 != null && addr.addressLine2!.isNotEmpty)
+                                  Text(addr.addressLine2!, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
+                                Text("${addr.city}, ${addr.state} ${addr.postalCode}", style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
+                                Text(addr.country, style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
+                                if (addr.phone != null && addr.phone!.isNotEmpty)
+                                  Text(addr.phone!, style: const TextStyle(color: AppColors.primary, fontSize: 12)),
+                              ],
+                            ),
+                          ),
+                          Column(
+                            children: [
+                              IconButton(
+                                tooltip: "Edit",
+                                icon: const Icon(Icons.edit_outlined, color: AppColors.primary, size: 20),
+                                onPressed: () => _showAddressDialog(existing: addr),
+                              ),
+                              if (addr.billingId != null)
+                                IconButton(
+                                  tooltip: "Delete",
+                                  icon: const Icon(Icons.delete_outline_rounded, color: AppColors.errorRed, size: 20),
+                                  onPressed: () => _confirmDelete(addr),
+                                ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    );
+                  },
+                ),
     );
   }
 }

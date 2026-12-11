@@ -476,20 +476,26 @@ class BillingAddressDto {
     );
   }
 
-  Map<String, dynamic> toJson() => {
-        'billingId': billingId ?? 0,
-        'firstName': firstName,
-        'lastName': lastName,
-        'dateOfBirth': dateOfBirth,
-        'email': email,
-        'address1': addressLine1,
-        'address2': addressLine2,
-        'city': city,
-        'state': state,
-        'postalCode': postalCode,
-        'phone': phone,
-        'isDefault': isDefault,
-        'country': country,
-        'countryCode': countryCode ?? country,
-      };
+  Map<String, dynamic> toJson() {
+    final dob = (dateOfBirth ?? '').trim();
+    final dobIso = dob.isEmpty
+        ? null
+        : (dob.contains('T') ? dob : '${dob}T00:00:00Z');
+    return {
+      'billingId': billingId ?? 0,
+      'firstName': (firstName ?? '').trim(),
+      'lastName': (lastName ?? '').trim(),
+      if (dobIso != null) 'dateOfBirth': dobIso,
+      'email': (email ?? '').trim(),
+      'address1': addressLine1.trim(),
+      'address2': (addressLine2 ?? '').trim(),
+      'city': city.trim(),
+      'state': state.trim(),
+      'postalCode': postalCode.trim(),
+      'phone': (phone ?? '').trim(),
+      'isDefault': isDefault,
+      'country': country.trim(),
+      'countryCode': (countryCode ?? country).trim(),
+    };
+  }
 }

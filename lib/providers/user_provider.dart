@@ -543,6 +543,35 @@ class UserProvider extends ChangeNotifier {
       return success;
     } catch (e) {
       _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> updateBillingAddress(BillingAddressDto dto) async {
+    try {
+      final success = await _userService.updateBillingAddress(dto);
+      if (success) {
+        await fetchBillingAddresses();
+      }
+      return success;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> deleteBillingAddress(int billingId) async {
+    try {
+      final success = await _userService.deleteBillingAddress(billingId);
+      if (success) {
+        await fetchBillingAddresses();
+      }
+      return success;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
       return false;
     }
   }

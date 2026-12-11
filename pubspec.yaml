@@ -2,7 +2,7 @@ name: psychic_heroes_mobile
 description: "PsychicHeroes mobile application for iOS and Android built with Flutter."
 publish_to: 'none'
 
-version: 1.0.32+33
+version: 1.0.33+34
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
