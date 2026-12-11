@@ -203,8 +203,6 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
       'advisorTitle',
       'testimonials',
       'readingStyles',
-      'specialization',
-      'selectCategories',
       'categoryName',
       'degrees',
       'specialities',
@@ -219,6 +217,12 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
     ];
     for (final k in nonNullStringKeys) {
       payload[k] = (payload[k] ?? '').toString();
+    }
+    if (payload['specialization'] is! List) {
+      payload['specialization'] = [];
+    }
+    if (payload['selectCategories'] is! Map) {
+      payload['selectCategories'] = {'psychicCategories': []};
     }
 
     final success = await _advisorService.updateAdvisorProfile(_profileId, payload);
