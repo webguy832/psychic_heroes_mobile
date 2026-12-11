@@ -353,16 +353,22 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
                                         const SizedBox(height: 12),
                                         const Divider(color: Color(0xFFE2E8F0), height: 1),
                                         const SizedBox(height: 10),
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                const Icon(Icons.access_time_rounded, color: Color(0xFF64748B), size: 14),
-                                                const SizedBox(width: 4),
-                                                Text("${item.duration} • ${item.date}", style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5)),
-                                              ],
-                                            ),
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: Wrap(
+                                            alignment: WrapAlignment.spaceBetween,
+                                            crossAxisAlignment: WrapCrossAlignment.center,
+                                            spacing: 10,
+                                            runSpacing: 8,
+                                            children: [
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(Icons.access_time_rounded, color: Color(0xFF64748B), size: 14),
+                                                  const SizedBox(width: 4),
+                                                  Text("${item.duration} • ${item.date}", style: const TextStyle(color: Color(0xFF64748B), fontSize: 11.5)),
+                                                ],
+                                              ),
                                               Wrap(
                                                 spacing: 8,
                                                 runSpacing: 6,
