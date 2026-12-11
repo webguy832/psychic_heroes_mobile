@@ -84,16 +84,13 @@ class _AdvisorTextReadingsScreenState extends State<AdvisorTextReadingsScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        automaticallyImplyLeading: Navigator.of(context).canPop(),
         title: const Text(
           "Text Reading Requests",
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Colors.white),
         ),
         actions: const [
-          NotificationBellButton(),
+          NotificationBellButton(onlyWhenPushed: true),
         ],
       ),
       body: Column(
