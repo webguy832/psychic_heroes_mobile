@@ -44,6 +44,19 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
   bool _isSavingProfile = false;
   bool _isSavingRates = false;
   String? _loadError;
+  String _selectedDialCode = '+1';
+  static const List<String> _dialCodes = [
+    '+1',
+    '+91',
+    '+44',
+    '+61',
+    '+971',
+    '+65',
+    '+49',
+    '+33',
+    '+27',
+    '+64',
+  ];
 
   @override
   void initState() {
@@ -126,9 +139,10 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
         userProv.user?.phoneNumber,
         userProv.user?.addressPhone,
       ];
-      _phoneCtrl.text = phoneCandidates
+      final rawPhone = phoneCandidates
           .map((e) => (e ?? '').toString().trim())
           .firstWhere((s) => s.isNotEmpty && s != 'Not set', orElse: () => '');
+      _bindPhoneWithDialCode(rawPhone);
 
       final fee = _parseDouble(details['fee'] ?? details['Fee']);
       final offeredFee = _parseDouble(details['offeredFee'] ?? details['OfferedFee']);
@@ -162,6 +176,29 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
     }
   }
 
+  void _bindPhoneWithDialCode(String rawPhone) {
+    final cleaned = rawPhone.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    if (cleaned.isEmpty) {
+      _phoneCtrl.text = '';
+      return;
+    }
+    final sorted = List<String>.from(_dialCodes)..sort((a, b) => b.length.compareTo(a.length));
+    for (final code in sorted) {
+      final bare = code.substring(1);
+      if (cleaned.startsWith(code) && cleaned.length > code.length + 5) {
+        _selectedDialCode = code;
+        _phoneCtrl.text = cleaned.substring(code.length);
+        return;
+      }
+      if (cleaned.startsWith(bare) && cleaned.length >= bare.length + 10) {
+        _selectedDialCode = code;
+        _phoneCtrl.text = cleaned.substring(bare.length);
+        return;
+      }
+    }
+    _phoneCtrl.text = cleaned;
+  }
+
   Future<void> _saveProfile() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_profileId.isEmpty || _rawProfile == null) {
@@ -181,7 +218,10 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
     payload['experienceAndQualifications'] = _stripHtml(_experienceCtrl.text);
     payload['degrees'] = _stripHtml(_degreesCtrl.text);
     payload['language'] = _stripHtml(_languageCtrl.text);
-    payload['phone1'] = _phoneCtrl.text.trim();
+    final localPhone = _phoneCtrl.text.trim();
+    payload['phone1'] = localPhone.isEmpty
+        ? ''
+        : (localPhone.startsWith('+') ? localPhone : '$_selectedDialCode$localPhone');
 
     final userEmail = Provider.of<UserProvider>(context, listen: false).user?.email ?? '';
     if ((payload['email'] ?? '').toString().trim().isEmpty) {
@@ -444,10 +484,43 @@ class _AdvisorProfileSetupScreenState extends State<AdvisorProfileSetupScreen> {
             ),
             const SizedBox(height: 12),
             _fieldLabel("Voice Call Phone Number"),
-            CustomTextField(
-              controller: _phoneCtrl,
-              hintText: "+1 ...",
-              keyboardType: TextInputType.phone,
+            Row(
+              children: [
+                Container(
+                  height: 50,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _selectedDialCode,
+                      items: _dialCodes
+                          .map((code) => DropdownMenuItem<String>(
+                                value: code,
+                                child: Text(
+                                  code,
+                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5, color: Color(0xFF0F172A)),
+                                ),
+                              ))
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _selectedDialCode = val);
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CustomTextField(
+                    controller: _phoneCtrl,
+                    hintText: "Phone number",
+                    keyboardType: TextInputType.phone,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 18),
             CustomButton(
