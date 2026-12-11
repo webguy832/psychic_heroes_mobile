@@ -500,7 +500,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
       ];
     }
 
-    final unreadCount = userProv.unreadNotificationCount;
+    final unreadCount = userProv.unreadNotificationsCount;
 
     return [
       _buildMenuSectionHeader("Advisor"),

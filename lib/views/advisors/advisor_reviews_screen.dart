@@ -114,8 +114,9 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
                         );
                       }
                       final r = _reviews[idx - 1];
-                      final dt = DateTime.tryParse(r.createdOn)?.toLocal();
+                      final dt = r.createDate?.toLocal();
                       final dateStr = dt != null ? DateFormat('dd/MM/yyyy').format(dt) : '';
+                      final comment = (r.description ?? '').trim();
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(16),
@@ -131,7 +132,7 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  r.customerName.isNotEmpty ? r.customerName : "Client",
+                                  r.reviewerName.isNotEmpty ? r.reviewerName : "Client",
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14.5,
@@ -154,10 +155,10 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
                               const SizedBox(height: 2),
                               Text(dateStr, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11.5)),
                             ],
-                            if (r.comment.isNotEmpty) ...[
+                            if (comment.isNotEmpty) ...[
                               const SizedBox(height: 8),
                               Text(
-                                r.comment,
+                                comment,
                                 style: const TextStyle(color: Color(0xFF334155), fontSize: 13, height: 1.4),
                               ),
                             ],

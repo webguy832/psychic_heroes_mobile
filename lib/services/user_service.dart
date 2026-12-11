@@ -268,17 +268,24 @@ class UserService {
             final dateStr = dt != null
                 ? '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}'
                 : 'Recent';
+            final q = (t.specQuestion != null && t.specQuestion!.isNotEmpty)
+                ? t.specQuestion!
+                : (t.generalDescription.isNotEmpty ? t.generalDescription : 'Text reading session');
+            final st = (t.status != null && t.status!.isNotEmpty)
+                ? t.status!
+                : (t.isCompleted ? 'Completed' : 'Pending');
+            final client = t.customerName.isNotEmpty ? t.customerName : (t.screenName ?? 'Client');
             advisorResults.add(
               ReadingHistoryItem(
                 id: t.id.toString(),
                 title: 'Text Reading',
-                advisorName: t.clientDisplayName,
+                advisorName: client,
                 type: 'Text Reading',
                 typeKey: 'text',
-                duration: t.status,
+                duration: st,
                 date: dateStr,
                 cost: t.price,
-                summary: t.question.isNotEmpty ? t.question : 'Text reading session',
+                summary: q,
               ),
             );
           }
