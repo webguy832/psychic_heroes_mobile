@@ -10,7 +10,9 @@ import '../../providers/user_provider.dart';
 import '../../providers/navigation_provider.dart';
 import '../main_navigation_screen.dart';
 import '../advisors/advisor_dashboard_screen.dart';
+import '../advisors/advisor_complementary_screen.dart';
 import '../advisors/advisor_profile_setup_screen.dart';
+import '../advisors/advisor_reviews_screen.dart';
 import '../advisors/advisor_text_readings_screen.dart';
 import '../user/login_screen.dart';
 import '../user/profile_screen.dart';
@@ -146,7 +148,7 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
                 ...(isAdvisor
-                    ? _buildAdvisorMenuItems(context, nav, auth.isLoggedIn)
+                    ? _buildAdvisorMenuItems(context, nav, userProv, auth.isLoggedIn)
                     : _buildCustomerMenuItems(context, nav, homeProv, auth.isLoggedIn)),
                 if (kIsWeb) ...[
                   _buildDrawerTile(
@@ -456,7 +458,27 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
     ];
   }
 
-  List<Widget> _buildAdvisorMenuItems(BuildContext context, NavigationProvider nav, bool isLoggedIn) {
+  Widget _buildMenuSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      child: Text(
+        title.toUpperCase(),
+        style: const TextStyle(
+          color: AppColors.textSecondaryDark,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildAdvisorMenuItems(
+    BuildContext context,
+    NavigationProvider nav,
+    UserProvider userProv,
+    bool isLoggedIn,
+  ) {
     if (!isLoggedIn) {
       return [
         _buildDrawerTile(
@@ -478,71 +500,31 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
       ];
     }
 
+    final unreadCount = userProv.unreadNotificationCount;
+
     return [
+      _buildMenuSectionHeader("Advisor"),
       _buildDrawerTile(
         icon: Icons.dashboard_rounded,
-        title: "Advisor Dashboard",
+        title: "Dashboard",
         onTap: () {
           nav.setTab(0);
           Navigator.pop(context);
         },
       ),
       _buildDrawerTile(
-        icon: Icons.mail_rounded,
-        title: "Text Reading Requests",
-        badgeText: "NEW",
-        onTap: () {
-          Navigator.pop(context);
-          Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvisorTextReadingsScreen()));
-        },
-      ),
-      _buildDrawerTile(
-        icon: Icons.diamond_rounded,
-        title: "Luxe Requests",
-        badgeText: "ORDERS",
+        icon: Icons.star_outline_rounded,
+        title: "Review",
         onTap: () {
           final navigator = Navigator.of(context);
           navigator.pop();
-          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()));
-        },
-      ),
-      _buildDrawerTile(
-        icon: Icons.tune_rounded,
-        title: "Rates & Bio Setup",
-        onTap: () {
-          final navigator = Navigator.of(context);
-          navigator.pop();
-          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorProfileSetupScreen()));
-        },
-      ),
-      _buildDrawerTile(
-        icon: Icons.account_balance_wallet_rounded,
-        title: "My Wallet & Transactions",
-        onTap: () {
-          final navigator = Navigator.of(context);
-          navigator.pop();
-          navigator.push(MaterialPageRoute(builder: (_) => const WalletScreen()));
-        },
-      ),
-      _buildDrawerTile(
-        icon: Icons.auto_stories_rounded,
-        title: "Reading History",
-        onTap: () {
-          nav.setTab(3);
-          Navigator.pop(context);
-        },
-      ),
-      _buildDrawerTile(
-        icon: Icons.person_rounded,
-        title: "Profile",
-        onTap: () {
-          nav.setTab(4);
-          Navigator.pop(context);
+          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorReviewsScreen()));
         },
       ),
       _buildDrawerTile(
         icon: Icons.notifications_active_rounded,
-        title: "Notifications",
+        title: "New Requests",
+        badgeText: unreadCount > 0 ? "$unreadCount" : null,
         onTap: () {
           final navigator = Navigator.of(context);
           navigator.pop();
@@ -550,26 +532,90 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         },
       ),
       _buildDrawerTile(
-        icon: Icons.location_on_rounded,
-        title: "Billing Addresses",
+        icon: Icons.person_outline_rounded,
+        title: "Profile",
+        onTap: () {
+          nav.setTab(4);
+          Navigator.pop(context);
+        },
+      ),
+
+      _buildMenuSectionHeader("Earning"),
+      _buildDrawerTile(
+        icon: Icons.card_giftcard_rounded,
+        title: "Complimentary Session",
         onTap: () {
           final navigator = Navigator.of(context);
           navigator.pop();
-          navigator.push(MaterialPageRoute(builder: (_) => const BillingAddressScreen()));
+          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorComplementaryScreen()));
         },
       ),
       _buildDrawerTile(
-        icon: Icons.settings_rounded,
-        title: "Settings",
+        icon: Icons.account_balance_wallet_outlined,
+        title: "Wallet",
         onTap: () {
           final navigator = Navigator.of(context);
           navigator.pop();
-          navigator.push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
+          navigator.push(MaterialPageRoute(builder: (_) => const WalletScreen()));
+        },
+      ),
+
+      _buildMenuSectionHeader("Services Management"),
+      _buildDrawerTile(
+        icon: Icons.article_outlined,
+        title: "Text Reading",
+        onTap: () {
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorTextReadingsScreen()));
+        },
+      ),
+      _buildDrawerTile(
+        icon: Icons.diamond_outlined,
+        title: "Premium Requests",
+        onTap: () {
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorPremiumRequestsScreen()));
+        },
+      ),
+      _buildDrawerTile(
+        icon: Icons.auto_awesome_outlined,
+        title: "Luxe Services",
+        onTap: () {
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const PremiumServicesBrowseScreen(showBackButton: true)));
+        },
+      ),
+      _buildDrawerTile(
+        icon: Icons.assignment_outlined,
+        title: "Follow Up",
+        onTap: () {
+          nav.setTab(3);
+          Navigator.pop(context);
+        },
+      ),
+      _buildDrawerTile(
+        icon: Icons.rate_review_outlined,
+        title: "Requests",
+        onTap: () {
+          nav.setTab(3);
+          Navigator.pop(context);
+        },
+      ),
+      _buildDrawerTile(
+        icon: Icons.headset_mic_outlined,
+        title: "Support",
+        onTap: () {
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const HelpSupportScreen()));
         },
       ),
       _buildDrawerTile(
         icon: Icons.help_outline_rounded,
-        title: "Help & Support",
+        title: "Help",
         onTap: () {
           final navigator = Navigator.of(context);
           navigator.pop();

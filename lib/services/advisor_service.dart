@@ -224,4 +224,43 @@ class AdvisorService {
       return false;
     }
   }
+
+  /// Submits a complimentary reading grant via POST api/complementaryreading (matching web_angular_2025)
+  Future<bool> submitComplimentaryReading({
+    required String customerId,
+    required int minutes,
+    required String remarks,
+    required String chatRequestId,
+  }) async {
+    final response = await ApiClient.post(
+      ApiEndpoints.complementaryReading,
+      body: {
+        'customerId': customerId,
+        'minutes': minutes,
+        'remarks': remarks,
+        'ChatRequestId': chatRequestId,
+      },
+      requiresAuth: true,
+    );
+    return response != null;
+  }
+
+  /// Fetches advisor complimentary session history via GET api/advisor/dashboard/complementary-readings
+  Future<List<Map<String, dynamic>>> getAdvisorComplimentaryReadings() async {
+    try {
+      final response = await ApiClient.get(
+        ApiEndpoints.advisorComplementaryReadings,
+        requiresAuth: true,
+      );
+      if (response is List) {
+        return response.whereType<Map<String, dynamic>>().toList();
+      }
+      if (response is Map<String, dynamic> && response['data'] is List) {
+        return (response['data'] as List).whereType<Map<String, dynamic>>().toList();
+      }
+      return [];
+    } catch (_) {
+      return [];
+    }
+  }
 }
