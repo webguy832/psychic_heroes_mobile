@@ -77,8 +77,8 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
     // 1. Fetch full advisor profile details from API
     _loadAdvisorProfile(advisorId, userId);
 
-    // 2. Fetch free minutes discount from API
-    _loadFreeMinutes(userId);
+    // 2. Fetch free minutes (including advisor complimentary minutes) from API
+    _loadFreeMinutes(userId, advisorId);
 
     // 3. Fetch reviews from API
     _loadAdvisorReviews(advisorId);
@@ -112,12 +112,21 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
     }
   }
 
-  Future<void> _loadFreeMinutes(String? userId) async {
+  Future<void> _loadFreeMinutes(String? userId, String advisorId) async {
     try {
-      final freeMins = await _advisorService.getUserFreeMinutes(userId);
+      int totalFree = await _advisorService.getUserFreeMinutes(userId);
+      final targetId = _advisor?.advisorId ?? _advisor?.id ?? advisorId;
+      if (userId != null && userId.isNotEmpty && targetId.isNotEmpty) {
+        try {
+          final eligibility = await _advisorService.checkSessionEligibility(targetId);
+          if (eligibility.freeMinutes > totalFree) {
+            totalFree = eligibility.freeMinutes;
+          }
+        } catch (_) {}
+      }
       if (mounted) {
         setState(() {
-          _freeMinutes = freeMins;
+          _freeMinutes = totalFree;
         });
       }
     } catch (_) {
