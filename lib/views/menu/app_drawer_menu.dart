@@ -11,6 +11,7 @@ import '../../providers/navigation_provider.dart';
 import '../main_navigation_screen.dart';
 import '../advisors/advisor_dashboard_screen.dart';
 import '../advisors/advisor_complementary_screen.dart';
+import '../advisors/advisor_followup_screen.dart';
 import '../advisors/advisor_profile_setup_screen.dart';
 import '../advisors/advisor_reviews_screen.dart';
 import '../advisors/advisor_text_readings_screen.dart';
@@ -592,8 +593,9 @@ class _AppDrawerMenuState extends State<AppDrawerMenu> {
         icon: Icons.assignment_outlined,
         title: "Follow Up",
         onTap: () {
-          nav.setTab(3);
-          Navigator.pop(context);
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          navigator.push(MaterialPageRoute(builder: (_) => const AdvisorFollowUpScreen()));
         },
       ),
       _buildDrawerTile(

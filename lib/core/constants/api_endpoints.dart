@@ -158,6 +158,7 @@ class ApiEndpoints {
   // Complimentary Reading Endpoints (Matching web_angular_2025)
   static const String complementaryReading = "api/complementaryreading";
   static const String advisorComplementaryReadings = "api/advisor/dashboard/complementary-readings";
+  static const String advisorFollowUp = "api/advisorfollowup";
 
   /// Resolves image URLs for advisor photos, static banners, and uploads matching Angular web app
   static String resolveImageUrl(String? path) {

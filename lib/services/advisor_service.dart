@@ -392,4 +392,37 @@ class AdvisorService {
       return {'success': false, 'error': e.toString()};
     }
   }
+
+  // --- Advisor Follow-Up Suggestions ---
+
+  Future<List<Map<String, dynamic>>> getFollowUpSuggestions(String requestId) async {
+    try {
+      final res = await ApiClient.get('${ApiEndpoints.advisorFollowUp}/$requestId', requiresAuth: true);
+      if (res is List) return res.whereType<Map<String, dynamic>>().toList();
+      if (res is Map<String, dynamic> && res['data'] is List) {
+        return (res['data'] as List).whereType<Map<String, dynamic>>().toList();
+      }
+      return [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<bool> createFollowUpSuggestion(String requestId, Map<String, dynamic> dto) async {
+    try {
+      final res = await ApiClient.post('${ApiEndpoints.advisorFollowUp}/$requestId', body: dto, requiresAuth: true);
+      return res != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> deleteFollowUpSuggestion(String requestId, String suggestionId) async {
+    try {
+      await ApiClient.delete('${ApiEndpoints.advisorFollowUp}/$requestId/$suggestionId', requiresAuth: true);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
