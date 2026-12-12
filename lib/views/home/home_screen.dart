@@ -409,11 +409,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const SizedBox(height: 16),
 
-                    // Find Your Favorite Advisor Card (above Staff Pick)
-                    _buildMatchingCard(home),
-
-                    const SizedBox(height: 22),
-
                     // 4. Section 1: Staff Pick with Concentric Circle Icon (◎ Staff Pick 💎)
                     _buildSectionHeader("Staff Pick", showDiamond: true),
                     const SizedBox(height: 12),
