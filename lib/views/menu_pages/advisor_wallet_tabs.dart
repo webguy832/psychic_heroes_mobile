@@ -280,6 +280,76 @@ class _AdvisorPayoutMethodsTabState extends State<AdvisorPayoutMethodsTab> {
     );
   }
 
+  InputDecoration _payoutFieldDecoration(String label, IconData icon, {String? hint}) {
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+      labelStyle: const TextStyle(color: Color(0xFF475569), fontSize: 13, fontWeight: FontWeight.w500),
+      prefixIcon: Icon(icon, size: 18, color: AppColors.primary),
+      filled: true,
+      fillColor: const Color(0xFFF8FAFC),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+    );
+  }
+
+  Widget _methodChip({
+    required int value,
+    required int current,
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final active = value == current;
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFFF3E8FF) : const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: active ? AppColors.primary : const Color(0xFFE2E8F0),
+              width: active ? 1.5 : 1,
+            ),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 20, color: active ? AppColors.primary : const Color(0xFF64748B)),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: active ? FontWeight.bold : FontWeight.w600,
+                  color: active ? AppColors.primary : const Color(0xFF475569),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _openAddPayoutDialog() async {
     int type = 2; // 1=SWIFT Bank, 2=PayPal, 4=Payoneer
     bool isDefault = true;
@@ -293,183 +363,304 @@ class _AdvisorPayoutMethodsTabState extends State<AdvisorPayoutMethodsTab> {
     final payoneerIdCtrl = TextEditingController();
     bool submitting = false;
 
-    await showDialog(
+    await showModalBottomSheet(
       context: context,
-      barrierDismissible: !submitting,
+      isScrollControlled: true,
+      isDismissible: !submitting,
+      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: const Text("Add Payout Method", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-          content: SingleChildScrollView(
+        builder: (ctx, setDlg) {
+          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
+          return Container(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.90),
+            padding: EdgeInsets.only(bottom: bottomInset),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DropdownButtonFormField<int>(
-                  value: type,
-                  decoration: InputDecoration(
-                    labelText: "Method Type",
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 2, child: Text("PayPal")),
-                    DropdownMenuItem(value: 4, child: Text("Payoneer")),
-                    DropdownMenuItem(value: 1, child: Text("SWIFT Bank Transfer")),
-                  ],
-                  onChanged: submitting ? null : (v) => setDlg(() => type = v ?? 2),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: fullNameCtrl,
-                  decoration: InputDecoration(
-                    labelText: type == 1 ? "Account Holder Name *" : "Full Name *",
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                const SizedBox(height: 10),
+                Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFCBD5E1),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                const SizedBox(height: 12),
-                if (type == 2 || type == 4) ...[
-                  TextField(
-                    controller: emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
-                      labelText: type == 2 ? "PayPal Email *" : "Payoneer Email *",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
+                // Header
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 12, 14),
+                  decoration: const BoxDecoration(
+                    border: Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
                   ),
-                  const SizedBox(height: 12),
-                ],
-                if (type == 4) ...[
-                  TextField(
-                    controller: payoneerIdCtrl,
-                    decoration: InputDecoration(
-                      labelText: "Payoneer Customer ID (Optional)",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (type == 1) ...[
-                  TextField(
-                    controller: bankNameCtrl,
-                    decoration: InputDecoration(
-                      labelText: "Bank Name *",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: accountNumberCtrl,
-                    decoration: InputDecoration(
-                      labelText: "Account Number *",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: swiftCtrl,
-                    decoration: InputDecoration(
-                      labelText: "SWIFT / BIC Code *",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: ibanCtrl,
-                    decoration: InputDecoration(
-                      labelText: "IBAN (Optional)",
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                TextField(
-                  controller: countryCtrl,
-                  decoration: InputDecoration(
-                    labelText: "Country",
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3E8FF),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.account_balance_wallet_rounded, color: AppColors.primary, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Add Payout Method",
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Color(0xFF0F172A)),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              "Select your payout channel & verify with OTP",
+                              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: submitting ? null : () => Navigator.pop(ctx),
+                        icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: isDefault,
-                  onChanged: submitting ? null : (v) => setDlg(() => isDefault = v ?? true),
-                  title: const Text("Set as default payout method", style: TextStyle(fontSize: 13)),
+
+                // Scrollable Body
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Payout Channel",
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            _methodChip(
+                              value: 2,
+                              current: type,
+                              label: "PayPal",
+                              icon: Icons.payments_outlined,
+                              onTap: submitting ? () {} : () => setDlg(() => type = 2),
+                            ),
+                            const SizedBox(width: 8),
+                            _methodChip(
+                              value: 4,
+                              current: type,
+                              label: "Payoneer",
+                              icon: Icons.credit_card_rounded,
+                              onTap: submitting ? () {} : () => setDlg(() => type = 4),
+                            ),
+                            const SizedBox(width: 8),
+                            _methodChip(
+                              value: 1,
+                              current: type,
+                              label: "SWIFT Bank",
+                              icon: Icons.account_balance_rounded,
+                              onTap: submitting ? () {} : () => setDlg(() => type = 1),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: fullNameCtrl,
+                          decoration: _payoutFieldDecoration(
+                            type == 1 ? "Account Holder Name *" : "Full Name *",
+                            Icons.person_outline_rounded,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (type == 2 || type == 4) ...[
+                          TextField(
+                            controller: emailCtrl,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: _payoutFieldDecoration(
+                              type == 2 ? "PayPal Email *" : "Payoneer Email *",
+                              Icons.email_outlined,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (type == 4) ...[
+                          TextField(
+                            controller: payoneerIdCtrl,
+                            decoration: _payoutFieldDecoration(
+                              "Payoneer Customer ID (Optional)",
+                              Icons.badge_outlined,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (type == 1) ...[
+                          TextField(
+                            controller: bankNameCtrl,
+                            decoration: _payoutFieldDecoration("Bank Name *", Icons.account_balance_outlined),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: accountNumberCtrl,
+                            decoration: _payoutFieldDecoration("Account Number *", Icons.numbers_rounded),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: swiftCtrl,
+                            decoration: _payoutFieldDecoration("SWIFT / BIC Code *", Icons.code_rounded),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: ibanCtrl,
+                            decoration: _payoutFieldDecoration("IBAN (Optional)", Icons.receipt_long_outlined),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        TextField(
+                          controller: countryCtrl,
+                          decoration: _payoutFieldDecoration("Country", Icons.public_rounded),
+                        ),
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: isDefault,
+                            activeColor: AppColors.primary,
+                            onChanged: submitting ? null : (v) => setDlg(() => isDefault = v),
+                            title: const Text(
+                              "Set as default payout method",
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Footer Actions
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: submitting ? null : () => Navigator.pop(ctx),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF475569),
+                            side: const BorderSide(color: Color(0xFFCBD5E1)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: const Text("Cancel", style: TextStyle(fontWeight: FontWeight.w600)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: ElevatedButton(
+                          onPressed: submitting
+                              ? null
+                              : () async {
+                                  final name = fullNameCtrl.text.trim();
+                                  final email = emailCtrl.text.trim();
+                                  final country = countryCtrl.text.trim().isEmpty ? 'United States' : countryCtrl.text.trim();
+                                  final missingBank = type == 1 &&
+                                      (bankNameCtrl.text.trim().isEmpty ||
+                                          accountNumberCtrl.text.trim().isEmpty ||
+                                          swiftCtrl.text.trim().isEmpty);
+                                  if (name.isEmpty || ((type == 2 || type == 4) && email.isEmpty) || missingBank) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text("Please fill in all required fields"),
+                                        backgroundColor: AppColors.errorRed,
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  final dto = <String, dynamic>{
+                                    'type': type,
+                                    'isDefault': isDefault,
+                                    'currency': 'USD',
+                                    'country': country,
+                                    if (type == 1) ...{
+                                      'accountHolderName': name,
+                                      'bankName': bankNameCtrl.text.trim(),
+                                      'bankCountry': country,
+                                      'accountNumber': accountNumberCtrl.text.trim(),
+                                      'swiftBicCode': swiftCtrl.text.trim(),
+                                      if (ibanCtrl.text.trim().isNotEmpty) 'iban': ibanCtrl.text.trim(),
+                                      'accountType': 'Savings',
+                                    },
+                                    if (type == 2) ...{
+                                      'payPalFullName': name,
+                                      'payPalEmail': email,
+                                      'payPalCountry': country,
+                                      'payPalCurrency': 'USD',
+                                    },
+                                    if (type == 4) ...{
+                                      'payoneerAccountHolderName': name,
+                                      'payoneerEmail': email,
+                                      'payoneerCountry': country,
+                                      'payoneerCurrency': 'USD',
+                                      if (payoneerIdCtrl.text.trim().isNotEmpty) 'payoneerCustomerId': payoneerIdCtrl.text.trim(),
+                                    },
+                                  };
+                                  setDlg(() => submitting = true);
+                                  final res = await _advisorService.addPayoutMethod(dto);
+                                  if (!ctx.mounted) return;
+                                  Navigator.pop(ctx);
+                                  final ok = res['success'] == true && res['data'] != null;
+                                  if (ok) {
+                                    widget.onReload();
+                                    _showOtpDialog(res['data'].toString());
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(res['error']?.toString() ?? "Failed to add payout method"),
+                                        backgroundColor: AppColors.errorRed,
+                                      ),
+                                    );
+                                  }
+                                },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: submitting
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                )
+                              : const Text("Save & Verify", style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: submitting ? null : () => Navigator.pop(ctx),
-              child: const Text("Cancel"),
-            ),
-            ElevatedButton(
-              onPressed: submitting
-                  ? null
-                  : () async {
-                      final name = fullNameCtrl.text.trim();
-                      final email = emailCtrl.text.trim();
-                      final country = countryCtrl.text.trim().isEmpty ? 'United States' : countryCtrl.text.trim();
-                      if (name.isEmpty || ((type == 2 || type == 4) && email.isEmpty)) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("Please fill in all required fields"), backgroundColor: AppColors.errorRed),
-                        );
-                        return;
-                      }
-                      final dto = <String, dynamic>{
-                        'type': type,
-                        'isDefault': isDefault,
-                        'currency': 'USD',
-                        'country': country,
-                        if (type == 1) ...{
-                          'accountHolderName': name,
-                          'bankName': bankNameCtrl.text.trim(),
-                          'bankCountry': country,
-                          'accountNumber': accountNumberCtrl.text.trim(),
-                          'swiftBicCode': swiftCtrl.text.trim(),
-                          if (ibanCtrl.text.trim().isNotEmpty) 'iban': ibanCtrl.text.trim(),
-                          'accountType': 'Savings',
-                        },
-                        if (type == 2) ...{
-                          'payPalFullName': name,
-                          'payPalEmail': email,
-                          'payPalCountry': country,
-                          'payPalCurrency': 'USD',
-                        },
-                        if (type == 4) ...{
-                          'payoneerAccountHolderName': name,
-                          'payoneerEmail': email,
-                          'payoneerCountry': country,
-                          'payoneerCurrency': 'USD',
-                          if (payoneerIdCtrl.text.trim().isNotEmpty) 'payoneerCustomerId': payoneerIdCtrl.text.trim(),
-                        },
-                      };
-                      setDlg(() => submitting = true);
-                      final res = await _advisorService.addPayoutMethod(dto);
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      final ok = res['success'] == true && res['data'] != null;
-                      if (ok) {
-                        widget.onReload();
-                        _showOtpDialog(res['data'].toString());
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(res['error']?.toString() ?? "Failed to add payout method"),
-                            backgroundColor: AppColors.errorRed,
-                          ),
-                        );
-                      }
-                    },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
-              child: submitting
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text("Save & Verify"),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
