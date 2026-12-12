@@ -99,6 +99,7 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
           _isLoadingAdvisor = false;
           _advisorError = null;
         });
+        _loadFreeMinutes(userId, updatedAdvisor.advisorId ?? updatedAdvisor.id);
       }
     } catch (e) {
       if (mounted) {
@@ -115,14 +116,22 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
   Future<void> _loadFreeMinutes(String? userId, String advisorId) async {
     try {
       int totalFree = await _advisorService.getUserFreeMinutes(userId);
-      final targetId = _advisor?.advisorId ?? _advisor?.id ?? advisorId;
-      if (userId != null && userId.isNotEmpty && targetId.isNotEmpty) {
-        try {
-          final eligibility = await _advisorService.checkSessionEligibility(targetId);
-          if (eligibility.freeMinutes > totalFree) {
-            totalFree = eligibility.freeMinutes;
-          }
-        } catch (_) {}
+      final isLoggedIn = mounted && Provider.of<AuthProvider>(context, listen: false).isLoggedIn;
+      final candidates = <String>[
+        if (_advisor?.advisorId != null && _advisor!.advisorId!.isNotEmpty) _advisor!.advisorId!,
+        if (_advisor?.id != null && _advisor!.id.isNotEmpty) _advisor!.id,
+        if (advisorId.isNotEmpty) advisorId,
+      ].toSet().toList();
+      if (isLoggedIn) {
+        for (final targetId in candidates) {
+          try {
+            final eligibility = await _advisorService.checkSessionEligibility(targetId);
+            if (eligibility.freeMinutes > totalFree) {
+              totalFree = eligibility.freeMinutes;
+            }
+            if (eligibility.freeMinutes > 0) break;
+          } catch (_) {}
+        }
       }
       if (mounted) {
         setState(() {
