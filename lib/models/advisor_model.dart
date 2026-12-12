@@ -267,9 +267,10 @@ class AdvisorDto {
 
     final commStylesStr = json['commStyles']?.toString() ?? '';
     final video = json['videoUrl']?.toString();
-    final hasVideo = (video != null && video.isNotEmpty) || commStylesStr.contains('3') || commStylesStr.contains('2');
-    final hasCall = commStylesStr.contains('2') || commStylesStr.contains('3') || json['phone1'] != null;
-    final hasChat = commStylesStr.contains('1') || json['acceptTextReading'] == true;
+    final styleParts = commStylesStr.split(',').map((s) => s.trim()).toList();
+    final hasVideo = styleParts.contains('2');
+    final hasCall = styleParts.contains('3');
+    final hasChat = styleParts.contains('1');
 
     // Category name resolution - ensure category GUIDs are resolved to readable names or discarded
     String? catNameStr;

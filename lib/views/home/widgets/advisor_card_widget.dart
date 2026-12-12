@@ -154,7 +154,7 @@ class AdvisorCardWidget extends StatelessWidget {
                               ),
                             ),
                           ),
-                        if (advisor.hasChat)
+                        if (advisor.hasCommStyle(1))
                           Container(
                             margin: const EdgeInsets.only(left: 3),
                             padding: const EdgeInsets.all(3.5),
@@ -164,7 +164,7 @@ class AdvisorCardWidget extends StatelessWidget {
                             ),
                             child: const Icon(Icons.chat_bubble_outline_rounded, size: 10, color: Colors.white),
                           ),
-                        if (advisor.hasCall)
+                        if (advisor.hasCommStyle(3))
                           Container(
                             margin: const EdgeInsets.only(left: 3),
                             padding: const EdgeInsets.all(3.5),
@@ -174,7 +174,7 @@ class AdvisorCardWidget extends StatelessWidget {
                             ),
                             child: const Icon(Icons.phone_outlined, size: 10, color: Colors.white),
                           ),
-                        if (advisor.hasVideo)
+                        if (advisor.hasCommStyle(2))
                           Container(
                             margin: const EdgeInsets.only(left: 3),
                             padding: const EdgeInsets.all(3.5),
@@ -183,6 +183,16 @@ class AdvisorCardWidget extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.videocam_outlined, size: 10, color: Colors.white),
+                          ),
+                        if (advisor.hasCommStyle(4))
+                          Container(
+                            margin: const EdgeInsets.only(left: 3),
+                            padding: const EdgeInsets.all(3.5),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.45),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.mail_outline_rounded, size: 10, color: Colors.white),
                           ),
                       ],
                     ),

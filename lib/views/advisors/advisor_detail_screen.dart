@@ -1123,17 +1123,18 @@ class _AdvisorDetailScreenState extends State<AdvisorDetailScreen> {
                           spacing: 10,
                           runSpacing: 10,
                           children: [
-                            // CALL BUTTON (Always displayed)
-                            SizedBox(
-                              width: btnWidth,
-                              height: 44,
-                              child: _buildActionButton(
-                                label: "CALL",
-                                icon: Icons.phone_in_talk_rounded,
-                                isPrimary: true,
-                                onTap: () => _handleAction("CALL"),
+                            // CALL BUTTON (hasCommStyle(3))
+                            if (a.hasCommStyle(3))
+                              SizedBox(
+                                width: btnWidth,
+                                height: 44,
+                                child: _buildActionButton(
+                                  label: "CALL",
+                                  icon: Icons.phone_in_talk_rounded,
+                                  isPrimary: true,
+                                  onTap: () => _handleAction("CALL"),
+                                ),
                               ),
-                            ),
 
                             // CHAT BUTTON (hasCommStyle(1))
                             if (a.hasCommStyle(1))
