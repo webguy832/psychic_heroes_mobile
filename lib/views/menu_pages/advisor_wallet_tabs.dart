@@ -970,7 +970,6 @@ class _AdvisorWithdrawalsTabState extends State<AdvisorWithdrawalsTab> {
   Widget build(BuildContext context) {
     final minAmt = (widget.policy?['minAmount'] is num) ? (widget.policy!['minAmount'] as num).toDouble() : null;
     final maxAmt = (widget.policy?['maxAmount'] is num) ? (widget.policy!['maxAmount'] as num).toDouble() : null;
-    final days = widget.policy?['processingDays'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -990,13 +989,20 @@ class _AdvisorWithdrawalsTabState extends State<AdvisorWithdrawalsTab> {
                 "Request Withdrawal",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
               ),
-              const SizedBox(height: 4),
-              Text(
-                "Available: \$${widget.availableBalance.toStringAsFixed(2)}"
-                "${minAmt != null ? '  •  Min: \$${minAmt.toStringAsFixed(0)}' : ''}"
-                "${maxAmt != null && maxAmt > 0 ? '  •  Max: \$${maxAmt.toStringAsFixed(0)}' : ''}"
-                "${days != null ? '  •  ~$days days' : ''}",
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    "Available: \$${widget.availableBalance.toStringAsFixed(2)}",
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF15803D)),
+                  ),
+                  if (minAmt != null)
+                    Text("•  Min: \$${minAmt.toStringAsFixed(0)}", style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                  if (maxAmt != null && maxAmt > 0)
+                    Text("•  Max: \$${maxAmt.toStringAsFixed(0)}", style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                ],
               ),
               const SizedBox(height: 14),
               TextField(
@@ -1005,7 +1011,21 @@ class _AdvisorWithdrawalsTabState extends State<AdvisorWithdrawalsTab> {
                 decoration: InputDecoration(
                   labelText: "Withdrawal Amount (USD)",
                   prefixText: "\$ ",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  filled: true,
+                  fillColor: const Color(0xFFF8FAFC),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -1023,12 +1043,27 @@ class _AdvisorWithdrawalsTabState extends State<AdvisorWithdrawalsTab> {
                 )
               else
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: widget.payoutMethods.any((m) => m['id']?.toString() == _selectedMethodId)
                       ? _selectedMethodId
                       : null,
                   decoration: InputDecoration(
                     labelText: "Payout Method",
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                    fillColor: const Color(0xFFF8FAFC),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                    ),
                   ),
                   items: widget.payoutMethods.map((m) {
                     final id = (m['id'] ?? '').toString();
@@ -1036,7 +1071,11 @@ class _AdvisorWithdrawalsTabState extends State<AdvisorWithdrawalsTab> {
                     final masked = (m['masked'] ?? '').toString();
                     return DropdownMenuItem(
                       value: id,
-                      child: Text(masked.isNotEmpty ? "$label ($masked)" : label, overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        masked.isNotEmpty ? "$label ($masked)" : label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     );
                   }).toList(),
                   onChanged: (v) => setState(() => _selectedMethodId = v),
