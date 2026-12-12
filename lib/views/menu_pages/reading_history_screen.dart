@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_styles.dart';
 import '../../core/network/api_client.dart';
 import '../../models/user_model.dart';
+import '../../providers/navigation_provider.dart';
 import '../../providers/user_provider.dart';
 import '../advisors/session_after_summary_screen.dart';
 import '../shared/app_footer_widget.dart';
@@ -22,6 +23,7 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
   String _selectedCategory = "all";
   String _searchQuery = "";
   bool? _lastIsAdvisor;
+  int? _lastTabIndex;
 
   @override
   void initState() {
@@ -164,8 +166,17 @@ class _ReadingHistoryScreenState extends State<ReadingHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final userProv = Provider.of<UserProvider>(context);
+    final nav = Provider.of<NavigationProvider>(context);
     final readings = userProv.readingHistory;
     final isAdvisor = userProv.isAdvisor;
+    if (_lastTabIndex != nav.currentIndex) {
+      _lastTabIndex = nav.currentIndex;
+      if (nav.currentIndex == 3 && !userProv.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) userProv.fetchReadingHistory();
+        });
+      }
+    }
     if (_lastIsAdvisor != null && _lastIsAdvisor != isAdvisor) {
       _lastIsAdvisor = isAdvisor;
       WidgetsBinding.instance.addPostFrameCallback((_) {

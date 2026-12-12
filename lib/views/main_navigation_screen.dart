@@ -225,7 +225,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: safeIndex,
-        onTap: (idx) => nav.setTab(idx),
+        onTap: (idx) {
+          nav.setTab(idx);
+          if (idx == 3 && isLoggedIn) {
+            Provider.of<UserProvider>(context, listen: false).fetchReadingHistory();
+          }
+        },
         items: navItems,
         backgroundColor: Colors.white,
         selectedItemColor: AppColors.accentGoldDark,
