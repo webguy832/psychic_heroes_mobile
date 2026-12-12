@@ -43,7 +43,7 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
     {'label': 'Crystal Ball', 'icon': Icons.remove_red_eye_rounded},
     {'label': 'Zodiac Match', 'icon': Icons.psychology_rounded},
     {'label': 'Quests', 'icon': Icons.flag_rounded},
-    {'label': 'Redeem Store', 'icon': Icons.store_rounded},
+    {'label': 'Redeem Points', 'icon': Icons.bolt_rounded},
     {'label': 'History', 'icon': Icons.history_rounded},
   ];
 
@@ -458,20 +458,33 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
     }
   }
 
-  Future<void> _handleConvertPoints() async {
+  Future<void> _handleConvertPoints([int? overridePoints]) async {
     if (_isConverting) return;
-    if (_pointsBalance < _convertPoints) {
-      _showSnack('You need at least $_convertPoints Karma Points.', isError: true);
+    final pts = overridePoints ?? _convertPoints;
+    if (pts < 100) {
+      _showSnack('You need at least 100 Karma Points to convert to 1 Free Minute.', isError: true);
+      return;
+    }
+    if (_pointsBalance < pts) {
+      _showSnack('Insufficient Karma Points. You have $_pointsBalance points.', isError: true);
       return;
     }
     setState(() => _isConverting = true);
     try {
-      final res = await _rewardsService.convertPointsToMinutes(_convertPoints, serviceType: _convertServiceType);
+      final res = await _rewardsService.convertPointsToMinutes(pts, serviceType: 'FreeChat');
       if (!mounted) return;
       final success = res['success'] == true;
       setState(() => _isConverting = false);
-      _showSnack((res['message'] ?? (success ? 'Points converted to free minutes!' : 'Conversion failed.')).toString(), isError: !success);
-      if (success) await _loadAllData();
+      if (success) {
+        final minsAdded = pts ~/ 100;
+        _showSnack('Converted $pts Points into $minsAdded Free Minute(s)! Ready for Chat & Calls!');
+        await _loadAllData();
+        if (mounted) {
+          Provider.of<UserProvider>(context, listen: false).loadWalletData();
+        }
+      } else {
+        _showSnack((res['message'] ?? 'Conversion failed.').toString(), isError: true);
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _isConverting = false);
@@ -1132,133 +1145,137 @@ class _DailyRewardsScreenState extends State<DailyRewardsScreen>
   }
 
   Widget _buildRedeemStorePane() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Direct Points-to-Free-Minutes Converter (100 Pts = 1 Free Min)
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFD8B4FE)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final maxAllPts = (_pointsBalance ~/ 100) * 100;
+    final presets = <int>[100, 200, 300, 500, 1000];
+    final minsGained = _convertPoints ~/ 100;
+    final newPts = (_pointsBalance - _convertPoints).clamp(0, 99999999);
+    final newFreeMins = _freeMinutesReady + minsGained;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD8B4FE)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              const Text('Convert Karma Points to Free Minutes', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.primary)),
-              const SizedBox(height: 4),
-              const Text('100 Karma Points = 1 Free Minute for Chat, Voice Call, or Video Call.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<int>(
-                      value: _convertPoints,
-                      decoration: const InputDecoration(labelText: 'Points', isDense: true, border: OutlineInputBorder()),
-                      items: const [
-                        DropdownMenuItem(value: 100, child: Text('100 Pts (1m)')),
-                        DropdownMenuItem(value: 300, child: Text('300 Pts (3m)')),
-                        DropdownMenuItem(value: 500, child: Text('500 Pts (5m)')),
-                        DropdownMenuItem(value: 1000, child: Text('1000 Pts (10m)')),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _convertPoints = v);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: _convertServiceType,
-                      decoration: const InputDecoration(labelText: 'Mode', isDense: true, border: OutlineInputBorder()),
-                      items: const [
-                        DropdownMenuItem(value: 'FreeChat', child: Text('Chat')),
-                        DropdownMenuItem(value: 'FreeVoice', child: Text('Voice Call')),
-                        DropdownMenuItem(value: 'FreeVideo', child: Text('Video Call')),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _convertServiceType = v);
-                      },
-                    ),
-                  ),
-                ],
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3E8FF),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.bolt_rounded, color: AppColors.primary, size: 22),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.ctaGreen, foregroundColor: Colors.white),
-                  onPressed: (_isConverting || _pointsBalance < _convertPoints) ? null : _handleConvertPoints,
-                  child: _isConverting
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text('Convert $_convertPoints Pts to ${_convertPoints ~/ 100} Free Min(s)', style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Redeem Points for Free Minutes',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      '100 Points = 1 Free Reading Minute for Chat, Voice & Video calls.',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-
-        // Rewards Catalog
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFE2E8F0))),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 16),
+          const Text(
+            'Select Points to Convert',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Rewards Redemption Store', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                  Text('$_pointsBalance PTS', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (_catalog.isEmpty)
-                const Text('No rewards available right now.', style: TextStyle(color: Color(0xFF64748B)))
-              else
-                ..._catalog.map((item) {
-                  final id = (item['catalogId'] ?? '').toString();
-                  final cost = _intVal(item['pointsCost']);
-                  final canRedeem = _pointsBalance >= cost;
-                  final busy = _redeemingId == id;
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE2E8F0))),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text((item['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A))),
-                              const SizedBox(height: 3),
-                              Text((item['description'] ?? '').toString(), style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
-                              const SizedBox(height: 4),
-                              Text('$cost PTS', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.accentGoldDark)),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: canRedeem ? AppColors.primary : const Color(0xFFE2E8F0),
-                            foregroundColor: canRedeem ? Colors.white : const Color(0xFF64748B),
-                          ),
-                          onPressed: (busy || !canRedeem) ? null : () => _handleRedeemItem(item),
-                          child: busy
-                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : const Text('Redeem', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+              ...presets.map((pts) {
+                final selected = _convertPoints == pts;
+                return ChoiceChip(
+                  label: Text('$pts Pts (${pts ~/ 100}m)'),
+                  selected: selected,
+                  selectedColor: AppColors.primary,
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                    color: selected ? Colors.white : const Color(0xFF334155),
+                  ),
+                  onSelected: (_) => setState(() => _convertPoints = pts),
+                );
+              }),
+              if (maxAllPts >= 100)
+                ActionChip(
+                  avatar: const Icon(Icons.all_inclusive_rounded, size: 15, color: AppColors.primary),
+                  label: Text('Max ($maxAllPts Pts)'),
+                  labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primary),
+                  onPressed: () => setState(() => _convertPoints = maxAllPts),
+                ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Column(
+              children: [
+                _summaryRow('Points to Convert', '-$_convertPoints Karma Pts', const Color(0xFFB45309)),
+                const SizedBox(height: 6),
+                _summaryRow('Free Minutes Gained', '+$minsGained Minutes', AppColors.successGreen),
+                const Divider(height: 18, color: Color(0xFFE2E8F0)),
+                _summaryRow('New Points Balance', '$newPts Pts', const Color(0xFF0F172A)),
+                const SizedBox(height: 6),
+                _summaryRow('New Total Free Minutes', '$newFreeMins Free Minutes', AppColors.primary),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.ctaGreen,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: (_isConverting || _pointsBalance < _convertPoints) ? null : () => _handleConvertPoints(),
+              icon: _isConverting
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.bolt_rounded, size: 18),
+              label: Text(
+                _pointsBalance < _convertPoints
+                    ? 'Need $_convertPoints Pts (You have $_pointsBalance Pts)'
+                    : 'Confirm & Add $minsGained Free Min(s)',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _summaryRow(String label, String value, Color valueColor) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
+        Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: valueColor)),
       ],
     );
   }
